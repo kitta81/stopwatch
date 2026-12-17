@@ -1,0 +1,121 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import { SETTINGS_KEY } from './domain/storage';
+
+describe('App', () => {
+  let now: number;
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  // fake timers 下では userEvent が計測タイマーと競合して待機するため、
+  // pomodoro-timer と同様に fireEvent で同期的に操作する
+  function setup() {
+    render(<App />);
+  }
+
+  function click(el: HTMLElement) {
+    fireEvent.click(el);
+  }
+
+  function advance(ms: number) {
+    now += ms;
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  }
+
+  it('タイトルと初期表示（00:00.00・待機中）が出る', () => {
+    setup();
+    expect(screen.getByRole('heading', { name: 'ストップウォッチ' })).toBeInTheDocument();
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('00:00.00');
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+    expect(screen.getByText(/ラップはまだありません/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ラップ' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'リセット' })).toBeDisabled();
+  });
+
+  it('スタート→ストップ→再開→リセットができる', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+    advance(61_234);
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('01:01.23');
+
+    click(screen.getByRole('button', { name: 'ストップ' }));
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('一時停止中');
+    advance(10_000);
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('01:01.23');
+
+    click(screen.getByRole('button', { name: '再開' }));
+    advance(1000);
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('01:02.23');
+
+    click(screen.getByRole('button', { name: 'リセット' }));
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('00:00.00');
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+  });
+
+  it('ラップを記録し、ラップタイムとスプリット・最速/最遅が表示される', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    expect(screen.getByText('ラップ一覧（2件）')).toBeInTheDocument();
+    // 新しい順（既定）: ラップ2（区間5秒・累計15秒）が先
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('00:05.00');
+    expect(rows[1]).toHaveTextContent('00:15.00');
+    expect(rows[1]).toHaveTextContent('最速');
+    expect(rows[2]).toHaveTextContent('00:10.00');
+    expect(rows[2]).toHaveTextContent('最遅');
+  });
+
+  it('表示桁を0.001秒に変えるとミリ秒まで表示され、設定が保存される', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(1234);
+    click(screen.getByText('0.001秒'));
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('00:01.234');
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as {
+      settings: { precision: string };
+    };
+    expect(stored.settings.precision).toBe('millisecond');
+  });
+
+  it('ラップの並び順を古い順に変えられる', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    click(screen.getByText('古い順'));
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('00:10.00');
+    expect(rows[2]).toHaveTextContent('00:05.00');
+  });
+
+  it('保存済み設定が復元される（計測状態は復元されない）', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ version: 1, settings: { precision: 'millisecond', lapOrder: 'oldest' } }),
+    );
+    setup();
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('00:00.000');
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+  });
+});

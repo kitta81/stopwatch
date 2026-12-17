@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import { addLap, fastestSlowest, formatElapsed, normalizeSettings, orderLaps } from './logic';
+import type { Lap } from './types';
+
+describe('formatElapsed', () => {
+  it('0は 00:00.00 になる', () => {
+    expect(formatElapsed(0, 'centisecond')).toBe('00:00.00');
+    expect(formatElapsed(0, 'millisecond')).toBe('00:00.000');
+  });
+
+  it('分:秒.百分秒で表示し、切り捨てる（四捨五入しない）', () => {
+    expect(formatElapsed(61_234, 'centisecond')).toBe('01:01.23');
+    expect(formatElapsed(61_239, 'centisecond')).toBe('01:01.23');
+    expect(formatElapsed(9_999, 'centisecond')).toBe('00:09.99');
+  });
+
+  it('ミリ秒表示では3桁出す', () => {
+    expect(formatElapsed(61_234, 'millisecond')).toBe('01:01.234');
+    expect(formatElapsed(5, 'millisecond')).toBe('00:00.005');
+  });
+
+  it('1時間以上は時も表示する', () => {
+    expect(formatElapsed(3_600_000, 'centisecond')).toBe('1:00:00.00');
+    expect(formatElapsed(3_661_500, 'millisecond')).toBe('1:01:01.500');
+    expect(formatElapsed(36_000_000, 'centisecond')).toBe('10:00:00.00');
+  });
+
+  it('負の値と非有限値は0として扱う', () => {
+    expect(formatElapsed(-100, 'centisecond')).toBe('00:00.00');
+    expect(formatElapsed(Number.NaN, 'centisecond')).toBe('00:00.00');
+    expect(formatElapsed(Number.POSITIVE_INFINITY, 'millisecond')).toBe('00:00.000');
+  });
+});
+
+describe('addLap', () => {
+  it('最初のラップはスプリットとラップタイムが同じになる', () => {
+    expect(addLap([], 10_000)).toEqual([{ index: 1, splitMs: 10_000, lapMs: 10_000 }]);
+  });
+
+  it('2件目以降は前回スプリットとの差がラップタイムになる', () => {
+    const laps = addLap(addLap([], 10_000), 25_500);
+    expect(laps[1]).toEqual({ index: 2, splitMs: 25_500, lapMs: 15_500 });
+  });
+
+  it('元の配列を書き換えない', () => {
+    const before: Lap[] = [{ index: 1, splitMs: 1000, lapMs: 1000 }];
+    addLap(before, 2000);
+    expect(before).toHaveLength(1);
+  });
+
+  it('経過が前回以下でもラップタイムは負にならない', () => {
+    const laps = addLap([{ index: 1, splitMs: 5000, lapMs: 5000 }], 4000);
+    expect(laps[1]).toEqual({ index: 2, splitMs: 5000, lapMs: 0 });
+  });
+});
+
+describe('fastestSlowest', () => {
+  const lap = (index: number, lapMs: number): Lap => ({ index, splitMs: lapMs, lapMs });
+
+  it('2件未満では強調しない', () => {
+    expect(fastestSlowest([])).toEqual({ fastest: null, slowest: null });
+    expect(fastestSlowest([lap(1, 1000)])).toEqual({ fastest: null, slowest: null });
+  });
+
+  it('最速と最遅のラップ番号を返す', () => {
+    expect(fastestSlowest([lap(1, 3000), lap(2, 1000), lap(3, 2000)])).toEqual({
+      fastest: 2,
+      slowest: 1,
+    });
+  });
+
+  it('全て同タイムなら強調しない', () => {
+    expect(fastestSlowest([lap(1, 1000), lap(2, 1000)])).toEqual({
+      fastest: null,
+      slowest: null,
+    });
+  });
+
+  it('同タイムが複数ある場合は最初のものを返す', () => {
+    expect(fastestSlowest([lap(1, 1000), lap(2, 1000), lap(3, 2000)])).toEqual({
+      fastest: 1,
+      slowest: 3,
+    });
+  });
+});
+
+describe('orderLaps', () => {
+  const laps: Lap[] = [
+    { index: 1, splitMs: 1000, lapMs: 1000 },
+    { index: 2, splitMs: 3000, lapMs: 2000 },
+  ];
+
+  it('新しい順は逆順、古い順はそのまま', () => {
+    expect(orderLaps(laps, 'newest').map((l) => l.index)).toEqual([2, 1]);
+    expect(orderLaps(laps, 'oldest').map((l) => l.index)).toEqual([1, 2]);
+  });
+
+  it('元の配列を書き換えない', () => {
+    orderLaps(laps, 'newest');
+    expect(laps.map((l) => l.index)).toEqual([1, 2]);
+  });
+});
+
+describe('normalizeSettings', () => {
+  it('正しい値はそのまま返す', () => {
+    expect(normalizeSettings({ precision: 'millisecond', lapOrder: 'oldest' })).toEqual({
+      precision: 'millisecond',
+      lapOrder: 'oldest',
+    });
+  });
+
+  it('未知の値・欠落は既定値に寄せる', () => {
+    expect(normalizeSettings({})).toEqual({ precision: 'centisecond', lapOrder: 'newest' });
+    expect(
+      normalizeSettings({
+        precision: 'second' as never,
+        lapOrder: 'random' as never,
+      }),
+    ).toEqual({ precision: 'centisecond', lapOrder: 'newest' });
+  });
+});

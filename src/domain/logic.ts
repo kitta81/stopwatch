@@ -1,0 +1,68 @@
+import type { DisplayPrecision, Lap, StopwatchSettings } from './types';
+
+export const DEFAULT_SETTINGS: StopwatchSettings = {
+  precision: 'centisecond',
+  lapOrder: 'newest',
+};
+
+function pad(value: number, width: number): string {
+  return String(value).padStart(width, '0');
+}
+
+/**
+ * 経過ミリ秒を表示文字列にする。切り捨て（四捨五入しない）。
+ * 1時間未満は `MM:SS.cc`（または `.mmm`）、1時間以上は `H:MM:SS.cc`。
+ * 負の値・非有限値は 0 として扱う。
+ */
+export function formatElapsed(ms: number, precision: DisplayPrecision): string {
+  const safe = Number.isFinite(ms) && ms > 0 ? ms : 0;
+  const totalSeconds = Math.floor(safe / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const fraction =
+    precision === 'millisecond'
+      ? pad(Math.floor(safe % 1000), 3)
+      : pad(Math.floor((safe % 1000) / 10), 2);
+  const mmss = `${pad(minutes, 2)}:${pad(seconds, 2)}.${fraction}`;
+  return hours > 0 ? `${hours}:${mmss}` : mmss;
+}
+
+/**
+ * 現在の経過時間でラップを1件追加した新しい配列を返す（イミュータブル）。
+ * ラップタイムは前回スプリットとの差。経過が前回以下でも負にはしない。
+ */
+export function addLap(laps: Lap[], elapsedMs: number): Lap[] {
+  const previousSplit = laps.length > 0 ? laps[laps.length - 1].splitMs : 0;
+  const splitMs = Math.max(elapsedMs, previousSplit);
+  return [...laps, { index: laps.length + 1, splitMs, lapMs: splitMs - previousSplit }];
+}
+
+/**
+ * 最速・最遅ラップの番号を返す。ラップが2件未満、または全て同タイムの場合は
+ * どちらも null（強調しない）。同タイムが複数ある場合は最初のものを返す。
+ */
+export function fastestSlowest(laps: Lap[]): { fastest: number | null; slowest: number | null } {
+  if (laps.length < 2) return { fastest: null, slowest: null };
+  let fastest = laps[0];
+  let slowest = laps[0];
+  for (const lap of laps) {
+    if (lap.lapMs < fastest.lapMs) fastest = lap;
+    if (lap.lapMs > slowest.lapMs) slowest = lap;
+  }
+  if (fastest.lapMs === slowest.lapMs) return { fastest: null, slowest: null };
+  return { fastest: fastest.index, slowest: slowest.index };
+}
+
+/** 表示用に並び替えたラップ配列を返す（元の配列は変えない）。 */
+export function orderLaps(laps: Lap[], order: StopwatchSettings['lapOrder']): Lap[] {
+  return order === 'newest' ? [...laps].reverse() : [...laps];
+}
+
+/** 設定を正規化する。未知の値は既定値に寄せる。 */
+export function normalizeSettings(input: Partial<StopwatchSettings>): StopwatchSettings {
+  return {
+    precision: input.precision === 'millisecond' ? 'millisecond' : 'centisecond',
+    lapOrder: input.lapOrder === 'oldest' ? 'oldest' : 'newest',
+  };
+}

@@ -1,0 +1,53 @@
+# ストップウォッチ 設計書
+
+この文書は、ストップウォッチの設計・構成の「正」である。機能の振る舞いについては [spec.md](spec.md)、開発のルールと手順については [AGENTS.md](../AGENTS.md) と [docs/skills/](skills/) を参照。
+
+## 1. 全体構成
+
+- シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/stopwatch/`）から配信される。バックエンドはない
+- React + Vite + TypeScript。UIは Mantine。独自CSSは持たない
+- 保存するのは設定（表示桁・ラップの並び順）のみで、localStorage に置く。計測状態は保存しない。外部サービスとの通信は行わない
+- PWA対応（vite-plugin-pwa、自動更新）
+
+| ファイル                     | 主な公開物                                                                        | 役割                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `src/domain/types.ts`        | `StopwatchStatus` / `Lap` / `StopwatchSettings` 等                                | 型の定義                                                    |
+| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `orderLaps` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                  |
+| `src/domain/storage.ts`      | `loadSettings` / `saveSettings`                                                   | localStorage への設定の保存・読み込みと、壊れたデータの防御 |
+| `src/hooks/useStopwatch.ts`  | `useStopwatch`                                                                    | 計測状態（状態・経過時間・ラップ）と操作                    |
+| `src/components/LapList.tsx` | `LapList`                                                                         | ラップ一覧（ラップタイム・スプリット・最速/最遅バッジ）     |
+| `src/App.tsx`                | `App` コンポーネント                                                              | 組み立て専用。設定の状態と保存の同期                        |
+| `src/main.tsx`               | —                                                                                 | エントリポイント                                            |
+
+## 2. 計測の仕組み
+
+- 経過時間は「一時停止までの累計（`accumulatedRef`）+ 今回開始からの `performance.now()` 差分」で求める。タイマーの発火回数を数えて積み上げないため、タブの間引き・遅延があってもずれない
+- 表示更新は計測中のみ `setInterval`（16ms）で経過時間を state に反映する。停止・リセット・アンマウント時はタイマーを止める
+- スタート／ストップ／ラップは、計測中でない・計測中である等の不正な状態では何もしない（ボタンの無効化と二重に守る）
+- ラップは `addLap` でイミュータブルに追加する。ラップタイムは前回スプリットとの差で、負にはならないよう下限を置く
+- 表示整形は `formatElapsed`: 切り捨て、1時間未満は `MM:SS.cc`（ミリ秒設定では `.mmm`）、1時間以上は `H:MM:SS.cc`。負・非有限値は0として扱う
+
+## 3. 状態と更新
+
+- 設定は React の state で持ち、初期値は localStorage から読み込む。設定が変わるたびに保存する（`useEffect`）
+- 計測状態は `useStopwatch` の state / ref で持ち、保存しない。再読み込みで待機中に戻るのが仕様（spec.md「保存仕様」）
+- 最速・最遅・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）
+
+## 4. 保存
+
+- キーは `stopwatch-settings`、形式は `{ version: 1, settings }`（`SCHEMA_VERSION = 1`）
+- 計測状態は保存しない
+- 読み込みは防御的に行う: 壊れたJSON・未知のバージョン・settings がオブジェクトでない場合は既定値、未知の設定値は `normalizeSettings` で既定値に寄せる
+- 保存に失敗しても（容量超過等）計測自体は続けられるよう、例外は握りつぶす
+
+## 5. テスト
+
+- ロジック（表示整形の切り捨て・時間表示・ラップ算出・最速/最遅・並び順・設定の正規化）と保存（往復・壊れたデータ・正規化・保存失敗）は単体テストで検証する
+- 計測フックは fake timers と `performance.now` のモックで、開始・一時停止・再開・ラップ・リセット・不正操作の無視を検証する
+- 画面は React Testing Library で、初期表示・計測操作・ラップ表示・設定変更と保存・設定復元を検証する
+- E2E（Playwright）はタイトル・初期表示と、スタート→ラップ→ストップ→リセットの操作、設定の再読み込み後の復元（計測状態は戻らないこと）を確認する
+
+## 6. テンプレートとしての利用
+
+- このリポジトリは todo-app テンプレート由来の系譜で生成した。生成手順と差し替えチェックリストは [template.md](template.md) を参照
+- TypeScript はサイドバイサイド構成（`typescript` の実体は互換パッケージ @typescript/typescript6、TS 7 本体は @typescript/native の alias）。typescript-eslint が TS 7.1 以降の API に対応したら alias を外して通常の typescript@^7 に戻す
