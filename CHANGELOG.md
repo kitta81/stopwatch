@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.2.0...stopwatch-v0.3.0) (2026-12-19)
+
+
+### 新機能
+
+* ラップ一覧をテキストでコピーするボタンを追加する ([#5](https://github.com/kitta81/stopwatch/issues/5)) ([8d03607](https://github.com/kitta81/stopwatch/commit/8d0360716c1af71c44a5a0c4dad4bd9167d43076))
+
 ## [0.2.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.1.0...stopwatch-v0.2.0) (2026-12-17)
 
 
