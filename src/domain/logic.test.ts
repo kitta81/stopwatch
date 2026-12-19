@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { addLap, fastestSlowest, formatElapsed, normalizeSettings, orderLaps } from './logic';
+import {
+  addLap,
+  fastestSlowest,
+  formatElapsed,
+  formatLapsText,
+  normalizeSettings,
+  orderLaps,
+} from './logic';
 import type { Lap } from './types';
 
 describe('formatElapsed', () => {
@@ -98,6 +105,40 @@ describe('orderLaps', () => {
   it('元の配列を書き換えない', () => {
     orderLaps(laps, 'newest');
     expect(laps.map((l) => l.index)).toEqual([1, 2]);
+  });
+});
+
+describe('formatLapsText', () => {
+  const laps: Lap[] = [
+    { index: 1, splitMs: 10_000, lapMs: 10_000 },
+    { index: 2, splitMs: 15_500, lapMs: 5_500 },
+  ];
+
+  it('見出しと各ラップを1行ずつのテキストにする（渡された並び順のまま）', () => {
+    expect(formatLapsText(laps, 'centisecond')).toBe(
+      [
+        'ラップ一覧（2件）',
+        '1: ラップタイム 00:10.00 / スプリット 00:10.00',
+        '2: ラップタイム 00:05.50 / スプリット 00:15.50',
+      ].join('\n'),
+    );
+    expect(formatLapsText(orderLaps(laps, 'newest'), 'centisecond')).toBe(
+      [
+        'ラップ一覧（2件）',
+        '2: ラップタイム 00:05.50 / スプリット 00:15.50',
+        '1: ラップタイム 00:10.00 / スプリット 00:10.00',
+      ].join('\n'),
+    );
+  });
+
+  it('表示桁（ミリ秒）を反映する', () => {
+    expect(formatLapsText([laps[1]], 'millisecond')).toBe(
+      ['ラップ一覧（1件）', '2: ラップタイム 00:05.500 / スプリット 00:15.500'].join('\n'),
+    );
+  });
+
+  it('ラップ0件では見出しだけになる', () => {
+    expect(formatLapsText([], 'centisecond')).toBe('ラップ一覧（0件）');
   });
 });
 

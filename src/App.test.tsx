@@ -109,6 +109,53 @@ describe('App', () => {
     expect(rows[2]).toHaveTextContent('00:05.00');
   });
 
+  it('ラップ一覧をテキストでコピーでき、内容が変わると表示が戻る', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup();
+    // ラップ0件ではコピーボタンが出ない
+    expect(screen.queryByRole('button', { name: 'ラップをコピー' })).not.toBeInTheDocument();
+
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    await act(async () => {
+      click(screen.getByRole('button', { name: 'ラップをコピー' }));
+    });
+    // 既定の新しい順・0.01秒表示のままコピーされる
+    expect(writeText).toHaveBeenCalledWith(
+      [
+        'ラップ一覧（2件）',
+        '2: ラップタイム 00:05.00 / スプリット 00:15.00',
+        '1: ラップタイム 00:10.00 / スプリット 00:10.00',
+      ].join('\n'),
+    );
+    expect(screen.getByRole('button', { name: 'コピーしました' })).toBeInTheDocument();
+
+    // ラップが増えて内容が変わると表示が戻る
+    advance(3_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    expect(screen.getByRole('button', { name: 'ラップをコピー' })).toBeInTheDocument();
+  });
+
+  it('コピーに失敗しても計測は止まらず、ボタン表示は変わらない', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    await act(async () => {
+      click(screen.getByRole('button', { name: 'ラップをコピー' }));
+    });
+    expect(screen.getByRole('button', { name: 'ラップをコピー' })).toBeInTheDocument();
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+  });
+
   it('保存済み設定が復元される（計測状態は復元されない）', () => {
     localStorage.setItem(
       SETTINGS_KEY,
