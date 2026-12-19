@@ -1,5 +1,6 @@
-import { Badge, Group, Paper, Stack, Table, Text } from '@mantine/core';
-import { fastestSlowest, formatElapsed, orderLaps } from '../domain/logic';
+import { Badge, Button, Group, Paper, Stack, Table, Text } from '@mantine/core';
+import { useState } from 'react';
+import { fastestSlowest, formatElapsed, formatLapsText, orderLaps } from '../domain/logic';
 import type { Lap, StopwatchSettings } from '../domain/types';
 
 interface LapListProps {
@@ -9,6 +10,9 @@ interface LapListProps {
 
 /** ラップ一覧。ラップタイムとスプリットを表示し、最速・最遅にバッジを付ける。 */
 export function LapList({ laps, settings }: LapListProps) {
+  // コピー済み表示は「その内容をコピーしたとき」だけ出す（内容が変わると自動的に戻る）
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+
   if (laps.length === 0) {
     return (
       <Text c="dimmed" aria-label="ラップ一覧">
@@ -18,10 +22,30 @@ export function LapList({ laps, settings }: LapListProps) {
   }
   const { fastest, slowest } = fastestSlowest(laps);
   const ordered = orderLaps(laps, settings.lapOrder);
+  const lapsText = formatLapsText(ordered, settings.precision);
+  const copied = copiedText === lapsText;
+
+  const handleCopy = async () => {
+    // 非セキュアなコンテキスト等では navigator.clipboard が無いことがある
+    if (!navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(lapsText);
+      setCopiedText(lapsText);
+    } catch {
+      // コピーできなくても計測は続ける（表示は変えない）
+      setCopiedText(null);
+    }
+  };
+
   return (
     <Paper withBorder p="md" radius="md">
       <Stack gap="xs">
-        <Text fw={500}>ラップ一覧（{laps.length}件）</Text>
+        <Group justify="space-between" align="center">
+          <Text fw={500}>ラップ一覧（{laps.length}件）</Text>
+          <Button variant="light" size="sm" onClick={handleCopy}>
+            {copied ? 'コピーしました' : 'ラップをコピー'}
+          </Button>
+        </Group>
         <Table aria-label="ラップ一覧">
           <Table.Thead>
             <Table.Tr>

@@ -59,6 +59,18 @@ export function orderLaps(laps: Lap[], order: StopwatchSettings['lapOrder']): La
   return order === 'newest' ? [...laps].reverse() : [...laps];
 }
 
+/**
+ * ラップ一覧をコピー用のテキストにする。渡された並び順のまま、
+ * 見出しと各ラップ（番号・ラップタイム・スプリット）を1行ずつ並べる。
+ */
+export function formatLapsText(laps: Lap[], precision: DisplayPrecision): string {
+  const lines = laps.map(
+    (lap) =>
+      `${lap.index}: ラップタイム ${formatElapsed(lap.lapMs, precision)} / スプリット ${formatElapsed(lap.splitMs, precision)}`,
+  );
+  return [`ラップ一覧（${laps.length}件）`, ...lines].join('\n');
+}
+
 /** 設定を正規化する。未知の値は既定値に寄せる。 */
 export function normalizeSettings(input: Partial<StopwatchSettings>): StopwatchSettings {
   return {
