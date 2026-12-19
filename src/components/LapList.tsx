@@ -26,6 +26,8 @@ export function LapList({ laps, settings }: LapListProps) {
   const copied = copiedText === lapsText;
 
   const handleCopy = async () => {
+    // 非セキュアなコンテキスト等では navigator.clipboard が無いことがある
+    if (!navigator.clipboard) return;
     try {
       await navigator.clipboard.writeText(lapsText);
       setCopiedText(lapsText);

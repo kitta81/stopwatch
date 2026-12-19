@@ -156,6 +156,20 @@ describe('App', () => {
     expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
   });
 
+  it('クリップボードが使えない環境でも落ちず、ボタン表示は変わらない', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    await act(async () => {
+      click(screen.getByRole('button', { name: 'ラップをコピー' }));
+    });
+    expect(screen.getByRole('button', { name: 'ラップをコピー' })).toBeInTheDocument();
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+  });
+
   it('保存済み設定が復元される（計測状態は復元されない）', () => {
     localStorage.setItem(
       SETTINGS_KEY,
