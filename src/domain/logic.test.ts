@@ -161,6 +161,17 @@ describe('formatLapsText', () => {
     );
   });
 
+  it('平均が割り切れない場合は切り捨てて表示する（四捨五入しない）', () => {
+    const uneven: Lap[] = [
+      { index: 1, splitMs: 1_000, lapMs: 1_000 },
+      { index: 2, splitMs: 3_000, lapMs: 2_000 },
+      { index: 3, splitMs: 5_000, lapMs: 2_000 },
+    ];
+    // 平均 1666.66...ms は 00:01.66（百分秒）/ 00:01.666（ミリ秒）に切り捨てる
+    expect(formatLapsText(uneven, 'centisecond')).toContain('平均ラップタイム 00:01.66');
+    expect(formatLapsText(uneven, 'millisecond')).toContain('平均ラップタイム 00:01.666');
+  });
+
   it('ラップ0件では見出しだけになる', () => {
     expect(formatLapsText([], 'centisecond')).toBe('ラップ一覧（0件）');
   });
