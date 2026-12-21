@@ -75,6 +75,7 @@ describe('App', () => {
     click(screen.getByRole('button', { name: 'ラップ' }));
 
     expect(screen.getByText('ラップ一覧（2件）')).toBeInTheDocument();
+    expect(screen.getByText('平均ラップタイム 00:07.50')).toBeInTheDocument();
     // 新しい順（既定）: ラップ2（区間5秒・累計15秒）が先
     const rows = screen.getAllByRole('row');
     expect(rows[1]).toHaveTextContent('00:05.00');
@@ -129,6 +130,7 @@ describe('App', () => {
     expect(writeText).toHaveBeenCalledWith(
       [
         'ラップ一覧（2件）',
+        '平均ラップタイム 00:07.50',
         '2: ラップタイム 00:05.00 / スプリット 00:15.00',
         '1: ラップタイム 00:10.00 / スプリット 00:10.00',
       ].join('\n'),
