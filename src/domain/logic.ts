@@ -54,6 +54,15 @@ export function fastestSlowest(laps: Lap[]): { fastest: number | null; slowest: 
   return { fastest: fastest.index, slowest: slowest.index };
 }
 
+/**
+ * ラップタイム（区間）の算術平均（ミリ秒）を返す。
+ * ラップが0件のときは null（平均を表示しない）。
+ */
+export function averageLapMs(laps: Lap[]): number | null {
+  if (laps.length === 0) return null;
+  return laps.reduce((sum, lap) => sum + lap.lapMs, 0) / laps.length;
+}
+
 /** 表示用に並び替えたラップ配列を返す（元の配列は変えない）。 */
 export function orderLaps(laps: Lap[], order: StopwatchSettings['lapOrder']): Lap[] {
   return order === 'newest' ? [...laps].reverse() : [...laps];
@@ -61,14 +70,18 @@ export function orderLaps(laps: Lap[], order: StopwatchSettings['lapOrder']): La
 
 /**
  * ラップ一覧をコピー用のテキストにする。渡された並び順のまま、
- * 見出しと各ラップ（番号・ラップタイム・スプリット）を1行ずつ並べる。
+ * 見出し・平均ラップタイム（1件以上のとき）と各ラップ
+ * （番号・ラップタイム・スプリット）を1行ずつ並べる。
  */
 export function formatLapsText(laps: Lap[], precision: DisplayPrecision): string {
   const lines = laps.map(
     (lap) =>
       `${lap.index}: ラップタイム ${formatElapsed(lap.lapMs, precision)} / スプリット ${formatElapsed(lap.splitMs, precision)}`,
   );
-  return [`ラップ一覧（${laps.length}件）`, ...lines].join('\n');
+  const average = averageLapMs(laps);
+  const averageLine =
+    average === null ? [] : [`平均ラップタイム ${formatElapsed(average, precision)}`];
+  return [`ラップ一覧（${laps.length}件）`, ...averageLine, ...lines].join('\n');
 }
 
 /** 設定を正規化する。未知の値は既定値に寄せる。 */

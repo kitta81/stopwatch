@@ -1,6 +1,12 @@
 import { Badge, Button, Group, Paper, Stack, Table, Text } from '@mantine/core';
 import { useState } from 'react';
-import { fastestSlowest, formatElapsed, formatLapsText, orderLaps } from '../domain/logic';
+import {
+  averageLapMs,
+  fastestSlowest,
+  formatElapsed,
+  formatLapsText,
+  orderLaps,
+} from '../domain/logic';
 import type { Lap, StopwatchSettings } from '../domain/types';
 
 interface LapListProps {
@@ -21,6 +27,7 @@ export function LapList({ laps, settings }: LapListProps) {
     );
   }
   const { fastest, slowest } = fastestSlowest(laps);
+  const average = averageLapMs(laps);
   const ordered = orderLaps(laps, settings.lapOrder);
   const lapsText = formatLapsText(ordered, settings.precision);
   const copied = copiedText === lapsText;
@@ -46,6 +53,11 @@ export function LapList({ laps, settings }: LapListProps) {
             {copied ? 'コピーしました' : 'ラップをコピー'}
           </Button>
         </Group>
+        {average !== null && (
+          <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            平均ラップタイム {formatElapsed(average, settings.precision)}
+          </Text>
+        )}
         <Table aria-label="ラップ一覧">
           <Table.Thead>
             <Table.Tr>

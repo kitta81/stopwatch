@@ -12,7 +12,7 @@
 | ファイル                     | 主な公開物                                                                                           | 役割                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `src/domain/types.ts`        | `StopwatchStatus` / `Lap` / `StopwatchSettings` 等                                                   | 型の定義                                                                |
-| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `orderLaps` / `formatLapsText` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                              |
+| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `orderLaps` / `formatLapsText` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                              |
 | `src/domain/storage.ts`      | `loadSettings` / `saveSettings`                                                                      | localStorage への設定の保存・読み込みと、壊れたデータの防御             |
 | `src/hooks/useStopwatch.ts`  | `useStopwatch`                                                                                       | 計測状態（状態・経過時間・ラップ）と操作                                |
 | `src/components/LapList.tsx` | `LapList`                                                                                            | ラップ一覧（ラップタイム・スプリット・最速/最遅バッジ・テキストコピー） |
@@ -32,7 +32,7 @@
 
 - 設定は React の state で持ち、初期値は localStorage から読み込む。設定が変わるたびに保存する（`useEffect`）
 - 計測状態は `useStopwatch` の state / ref で持ち、保存しない。再読み込みで待機中に戻るのが仕様（spec.md「保存仕様」）
-- 最速・最遅・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）
+- 最速・最遅・平均ラップタイム・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する
 
 ## 4. 保存
 
