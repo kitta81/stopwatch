@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.3.0...stopwatch-v0.4.0) (2026-12-21)
+
+
+### 新機能
+
+* ラップ平均タイムを表示する ([#9](https://github.com/kitta81/stopwatch/issues/9)) ([cdb252d](https://github.com/kitta81/stopwatch/commit/cdb252dbe43069c910caadad2c1c3fbc550c0145))
+
 ## [0.3.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.2.0...stopwatch-v0.3.0) (2026-12-19)
 
 
