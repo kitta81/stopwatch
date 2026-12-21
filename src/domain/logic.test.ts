@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLap,
+  averageLapMs,
   fastestSlowest,
   formatElapsed,
   formatLapsText,
@@ -91,6 +92,23 @@ describe('fastestSlowest', () => {
   });
 });
 
+describe('averageLapMs', () => {
+  const lap = (index: number, lapMs: number): Lap => ({ index, splitMs: lapMs, lapMs });
+
+  it('ラップタイムの算術平均を返す', () => {
+    expect(averageLapMs([lap(1, 10_000), lap(2, 5_000)])).toBe(7_500);
+    expect(averageLapMs([lap(1, 1_000), lap(2, 2_000), lap(3, 2_000)])).toBeCloseTo(5_000 / 3);
+  });
+
+  it('ラップが1件ならそのラップタイムが平均になる', () => {
+    expect(averageLapMs([lap(1, 3_210)])).toBe(3_210);
+  });
+
+  it('ラップ0件では null を返す', () => {
+    expect(averageLapMs([])).toBeNull();
+  });
+});
+
 describe('orderLaps', () => {
   const laps: Lap[] = [
     { index: 1, splitMs: 1000, lapMs: 1000 },
@@ -118,6 +136,7 @@ describe('formatLapsText', () => {
     expect(formatLapsText(laps, 'centisecond')).toBe(
       [
         'ラップ一覧（2件）',
+        '平均ラップタイム 00:07.75',
         '1: ラップタイム 00:10.00 / スプリット 00:10.00',
         '2: ラップタイム 00:05.50 / スプリット 00:15.50',
       ].join('\n'),
@@ -125,6 +144,7 @@ describe('formatLapsText', () => {
     expect(formatLapsText(orderLaps(laps, 'newest'), 'centisecond')).toBe(
       [
         'ラップ一覧（2件）',
+        '平均ラップタイム 00:07.75',
         '2: ラップタイム 00:05.50 / スプリット 00:15.50',
         '1: ラップタイム 00:10.00 / スプリット 00:10.00',
       ].join('\n'),
@@ -133,8 +153,23 @@ describe('formatLapsText', () => {
 
   it('表示桁（ミリ秒）を反映する', () => {
     expect(formatLapsText([laps[1]], 'millisecond')).toBe(
-      ['ラップ一覧（1件）', '2: ラップタイム 00:05.500 / スプリット 00:15.500'].join('\n'),
+      [
+        'ラップ一覧（1件）',
+        '平均ラップタイム 00:05.500',
+        '2: ラップタイム 00:05.500 / スプリット 00:15.500',
+      ].join('\n'),
     );
+  });
+
+  it('平均が割り切れない場合は切り捨てて表示する（四捨五入しない）', () => {
+    const uneven: Lap[] = [
+      { index: 1, splitMs: 1_000, lapMs: 1_000 },
+      { index: 2, splitMs: 3_000, lapMs: 2_000 },
+      { index: 3, splitMs: 5_000, lapMs: 2_000 },
+    ];
+    // 平均 1666.66...ms は 00:01.66（百分秒）/ 00:01.666（ミリ秒）に切り捨てる
+    expect(formatLapsText(uneven, 'centisecond')).toContain('平均ラップタイム 00:01.66');
+    expect(formatLapsText(uneven, 'millisecond')).toContain('平均ラップタイム 00:01.666');
   });
 
   it('ラップ0件では見出しだけになる', () => {
