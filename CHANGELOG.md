@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.4.0...stopwatch-v0.5.0) (2026-12-22)
+
+
+### 新機能
+
+* ラップ一覧に前ラップとの差を表示する ([#12](https://github.com/kitta81/stopwatch/issues/12)) ([beb6f42](https://github.com/kitta81/stopwatch/commit/beb6f4296a490aad20199fdccda9c8be5ad023a7))
+
 ## [0.4.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.3.0...stopwatch-v0.4.0) (2026-12-21)
 
 
