@@ -69,8 +69,9 @@ export function averageLapMs(laps: Lap[]): number | null {
  * laps は記録順（ラップ番号順）であることを前提とし、表示の並び順には依存しない。
  */
 export function previousLapDiffMs(laps: Lap[], lapIndex: number): number | null {
-  const position = laps.findIndex((lap) => lap.index === lapIndex);
-  if (position <= 0) return null;
+  // laps は記録順で index が1始まりの連番のため、位置は lapIndex - 1 で引ける
+  const position = lapIndex - 1;
+  if (position <= 0 || position >= laps.length) return null;
   return laps[position].lapMs - laps[position - 1].lapMs;
 }
 
