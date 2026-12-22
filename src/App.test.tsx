@@ -85,6 +85,24 @@ describe('App', () => {
     expect(rows[2]).toHaveTextContent('最遅');
   });
 
+  it('ラップ一覧に前ラップとの差が表示される（新しい順でも向きは変わらない）', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(6_500);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    expect(screen.getByRole('columnheader', { name: '前ラップとの差' })).toBeInTheDocument();
+    const rows = screen.getAllByRole('row');
+    // 新しい順: ラップ3（+1.50秒）、ラップ2（-5.00秒）、ラップ1（—）
+    expect(rows[1]).toHaveTextContent('+00:01.50');
+    expect(rows[2]).toHaveTextContent('-00:05.00');
+    expect(rows[3]).toHaveTextContent('—');
+  });
+
   it('表示桁を0.001秒に変えるとミリ秒まで表示され、設定が保存される', () => {
     setup();
     click(screen.getByRole('button', { name: 'スタート' }));

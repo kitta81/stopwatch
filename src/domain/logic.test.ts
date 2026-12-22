@@ -4,9 +4,11 @@ import {
   averageLapMs,
   fastestSlowest,
   formatElapsed,
+  formatLapDiff,
   formatLapsText,
   normalizeSettings,
   orderLaps,
+  previousLapDiffMs,
 } from './logic';
 import type { Lap } from './types';
 
@@ -193,5 +195,34 @@ describe('normalizeSettings', () => {
         lapOrder: 'random' as never,
       }),
     ).toEqual({ precision: 'centisecond', lapOrder: 'newest' });
+  });
+});
+
+describe('previousLapDiffMs / formatLapDiff（前ラップとの差）', () => {
+  const laps: Lap[] = [
+    { index: 1, splitMs: 10_000, lapMs: 10_000 },
+    { index: 2, splitMs: 15_000, lapMs: 5_000 },
+    { index: 3, splitMs: 21_500, lapMs: 6_500 },
+    { index: 4, splitMs: 28_000, lapMs: 6_500 },
+  ];
+
+  it('1件目は前ラップがないため null になる', () => {
+    expect(previousLapDiffMs(laps, 1)).toBeNull();
+    expect(previousLapDiffMs([], 1)).toBeNull();
+    expect(previousLapDiffMs(laps, 99)).toBeNull();
+  });
+
+  it('当該ラップタイムから前ラップタイムを引いた差を返す', () => {
+    expect(previousLapDiffMs(laps, 2)).toBe(-5_000);
+    expect(previousLapDiffMs(laps, 3)).toBe(1_500);
+    expect(previousLapDiffMs(laps, 4)).toBe(0);
+  });
+
+  it('符号付きで整形し、同タイムは ±、前ラップなしは — になる', () => {
+    expect(formatLapDiff(-5_000, 'centisecond')).toBe('-00:05.00');
+    expect(formatLapDiff(1_500, 'centisecond')).toBe('+00:01.50');
+    expect(formatLapDiff(0, 'centisecond')).toBe('±00:00.00');
+    expect(formatLapDiff(null, 'centisecond')).toBe('—');
+    expect(formatLapDiff(-1_234, 'millisecond')).toBe('-00:01.234');
   });
 });

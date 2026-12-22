@@ -63,6 +63,28 @@ export function averageLapMs(laps: Lap[]): number | null {
   return laps.reduce((sum, lap) => sum + lap.lapMs, 0) / laps.length;
 }
 
+/**
+ * 指定したラップと前ラップのラップタイムの差（ミリ秒）を返す。
+ * 正なら前ラップより遅く、負なら速い。1件目・存在しない番号では null。
+ * laps は記録順（ラップ番号順）であることを前提とし、表示の並び順には依存しない。
+ */
+export function previousLapDiffMs(laps: Lap[], lapIndex: number): number | null {
+  // laps は記録順で index が1始まりの連番のため、位置は lapIndex - 1 で引ける
+  const position = lapIndex - 1;
+  if (position <= 0 || position >= laps.length) return null;
+  return laps[position].lapMs - laps[position - 1].lapMs;
+}
+
+/**
+ * 前ラップとの差を符号付きで整形する。同タイムは ±、差がない（null）場合は —。
+ * 表示桁は formatElapsed と同じ切り捨て。
+ */
+export function formatLapDiff(diffMs: number | null, precision: DisplayPrecision): string {
+  if (diffMs === null) return '—';
+  const sign = diffMs > 0 ? '+' : diffMs < 0 ? '-' : '±';
+  return `${sign}${formatElapsed(Math.abs(diffMs), precision)}`;
+}
+
 /** 表示用に並び替えたラップ配列を返す（元の配列は変えない）。 */
 export function orderLaps(laps: Lap[], order: StopwatchSettings['lapOrder']): Lap[] {
   return order === 'newest' ? [...laps].reverse() : [...laps];
