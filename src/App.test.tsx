@@ -76,6 +76,7 @@ describe('App', () => {
 
     expect(screen.getByText('ラップ一覧（2件）')).toBeInTheDocument();
     expect(screen.getByText('平均ラップタイム 00:07.50')).toBeInTheDocument();
+    expect(screen.getByText('最速・最遅の差 00:05.00')).toBeInTheDocument();
     // 新しい順（既定）: ラップ2（区間5秒・累計15秒）が先
     const rows = screen.getAllByRole('row');
     expect(rows[1]).toHaveTextContent('00:05.00');
@@ -83,6 +84,17 @@ describe('App', () => {
     expect(rows[1]).toHaveTextContent('最速');
     expect(rows[2]).toHaveTextContent('00:10.00');
     expect(rows[2]).toHaveTextContent('最遅');
+  });
+
+  it('最速・最遅の差はラップ1件では表示されず、同タイムでは0になる', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    expect(screen.queryByText(/最速・最遅の差/)).not.toBeInTheDocument();
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    expect(screen.getByText('最速・最遅の差 00:00.00')).toBeInTheDocument();
   });
 
   it('ラップ一覧に前ラップとの差が表示される（新しい順でも向きは変わらない）', () => {
