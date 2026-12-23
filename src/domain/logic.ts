@@ -69,8 +69,13 @@ export function averageLapMs(laps: Lap[]): number | null {
  */
 export function lapRangeMs(laps: Lap[]): number | null {
   if (laps.length < 2) return null;
-  const times = laps.map((lap) => lap.lapMs);
-  return Math.max(...times) - Math.min(...times);
+  let min = laps[0].lapMs;
+  let max = laps[0].lapMs;
+  for (const lap of laps) {
+    if (lap.lapMs < min) min = lap.lapMs;
+    if (lap.lapMs > max) max = lap.lapMs;
+  }
+  return max - min;
 }
 
 /**
