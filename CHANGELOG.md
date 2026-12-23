@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.5.0...stopwatch-v0.6.0) (2026-12-23)
+
+
+### 新機能
+
+* 最速・最遅ラップの差を表示する ([#15](https://github.com/kitta81/stopwatch/issues/15)) ([5dcb9ca](https://github.com/kitta81/stopwatch/commit/5dcb9caa54bf25700e5c3da5b9d747515447ddb9))
+
 ## [0.5.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.4.0...stopwatch-v0.5.0) (2026-12-22)
 
 
