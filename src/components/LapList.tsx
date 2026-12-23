@@ -6,6 +6,7 @@ import {
   formatElapsed,
   formatLapDiff,
   formatLapsText,
+  lapRangeMs,
   orderLaps,
   previousLapDiffMs,
 } from '../domain/logic';
@@ -30,6 +31,7 @@ export function LapList({ laps, settings }: LapListProps) {
   }
   const { fastest, slowest } = fastestSlowest(laps);
   const average = averageLapMs(laps);
+  const range = lapRangeMs(laps);
   const ordered = orderLaps(laps, settings.lapOrder);
   const lapsText = formatLapsText(ordered, settings.precision);
   const copied = copiedText === lapsText;
@@ -58,6 +60,11 @@ export function LapList({ laps, settings }: LapListProps) {
         {average !== null && (
           <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
             平均ラップタイム {formatElapsed(average, settings.precision)}
+          </Text>
+        )}
+        {range !== null && (
+          <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            最速・最遅の差 {formatElapsed(range, settings.precision)}
           </Text>
         )}
         <Table aria-label="ラップ一覧">
