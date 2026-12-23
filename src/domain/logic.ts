@@ -64,6 +64,21 @@ export function averageLapMs(laps: Lap[]): number | null {
 }
 
 /**
+ * 最速・最遅ラップのラップタイムの差（ミリ秒）を返す。
+ * ラップが1件以下のときは null（差を表示しない）。全て同タイムなら0。
+ */
+export function lapRangeMs(laps: Lap[]): number | null {
+  if (laps.length < 2) return null;
+  let min = laps[0].lapMs;
+  let max = laps[0].lapMs;
+  for (const lap of laps) {
+    if (lap.lapMs < min) min = lap.lapMs;
+    if (lap.lapMs > max) max = lap.lapMs;
+  }
+  return max - min;
+}
+
+/**
  * 指定したラップと前ラップのラップタイムの差（ミリ秒）を返す。
  * 正なら前ラップより遅く、負なら速い。1件目・存在しない番号では null。
  * laps は記録順（ラップ番号順）であることを前提とし、表示の並び順には依存しない。

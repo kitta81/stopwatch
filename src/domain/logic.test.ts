@@ -6,6 +6,7 @@ import {
   formatElapsed,
   formatLapDiff,
   formatLapsText,
+  lapRangeMs,
   normalizeSettings,
   orderLaps,
   previousLapDiffMs,
@@ -108,6 +109,23 @@ describe('averageLapMs', () => {
 
   it('ラップ0件では null を返す', () => {
     expect(averageLapMs([])).toBeNull();
+  });
+});
+
+describe('lapRangeMs（最速・最遅の差）', () => {
+  const lap = (index: number, lapMs: number): Lap => ({ index, splitMs: lapMs, lapMs });
+
+  it('最遅と最速のラップタイムの差を返す', () => {
+    expect(lapRangeMs([lap(1, 10_000), lap(2, 5_000), lap(3, 6_500)])).toBe(5_000);
+  });
+
+  it('全て同タイムなら0を返す', () => {
+    expect(lapRangeMs([lap(1, 5_000), lap(2, 5_000)])).toBe(0);
+  });
+
+  it('ラップが1件以下では null を返す', () => {
+    expect(lapRangeMs([])).toBeNull();
+    expect(lapRangeMs([lap(1, 5_000)])).toBeNull();
   });
 });
 
