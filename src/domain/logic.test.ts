@@ -256,23 +256,17 @@ describe('previousLapDiffMs / formatLapDiff（前ラップとの差）', () => {
 });
 
 describe('averageLapDiffMs（平均ラップとの差）', () => {
-  const laps: Lap[] = [
-    { index: 1, splitMs: 10_000, lapMs: 10_000 },
-    { index: 2, splitMs: 15_000, lapMs: 5_000 },
-  ];
-
-  it('各ラップタイムから平均ラップタイムを引いた差を返す', () => {
-    // 平均 7.5秒: ラップ1は +2.5秒、ラップ2は -2.5秒
-    expect(averageLapDiffMs(laps, 1)).toBe(2_500);
-    expect(averageLapDiffMs(laps, 2)).toBe(-2_500);
+  it('ラップタイムから平均ラップタイムを引いた差を返す', () => {
+    // 平均 7.5秒: 10秒のラップは +2.5秒、5秒のラップは -2.5秒
+    expect(averageLapDiffMs(10_000, 7_500)).toBe(2_500);
+    expect(averageLapDiffMs(5_000, 7_500)).toBe(-2_500);
   });
 
-  it('ラップ1件では平均と同タイムで0になる', () => {
-    expect(averageLapDiffMs([laps[0]], 1)).toBe(0);
+  it('平均と同タイムでは0になる', () => {
+    expect(averageLapDiffMs(7_500, 7_500)).toBe(0);
   });
 
-  it('存在しないラップ番号・ラップ0件では null を返す', () => {
-    expect(averageLapDiffMs(laps, 3)).toBeNull();
-    expect(averageLapDiffMs([], 1)).toBeNull();
+  it('平均が null の場合は null を返す', () => {
+    expect(averageLapDiffMs(10_000, null)).toBeNull();
   });
 });

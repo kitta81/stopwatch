@@ -33,7 +33,7 @@
 
 - 設定は React の state で持ち、初期値は localStorage から読み込む。設定が変わるたびに保存する（`useEffect`）
 - 計測状態は `useStopwatch` の state / ref で持ち、保存しない。再読み込みで待機中に戻るのが仕様（spec.md「保存仕様」）
-- 最速・最遅・平均ラップタイム・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する。最速・最遅の差は `lapRangeMs`（最遅−最速、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。前ラップとの差は記録順のラップ配列から `previousLapDiffMs`（1件目・存在しない番号は null）で求め、`formatLapDiff` で符号付き整形する（表示の並び順には依存しない）。平均との差は `averageLapDiffMs`（当該ラップタイム−平均、ラップ1件では0、存在しない番号は null）で求め、同じく `formatLapDiff` で整形する
+- 最速・最遅・平均ラップタイム・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する。最速・最遅の差は `lapRangeMs`（最遅−最速、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。前ラップとの差は記録順のラップ配列から `previousLapDiffMs`（1件目・存在しない番号は null）で求め、`formatLapDiff` で符号付き整形する（表示の並び順には依存しない）。平均との差は `averageLapDiffMs`（当該ラップタイム−平均。平均は `LapList` で1回だけ求めて渡し、ラップごとの再計算を避ける。ラップ1件では0）で求め、同じく `formatLapDiff` で整形する
 
 ## 4. 保存
 

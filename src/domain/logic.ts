@@ -101,15 +101,13 @@ export function formatLapDiff(diffMs: number | null, precision: DisplayPrecision
 }
 
 /**
- * 指定したラップと平均ラップタイムの差（ミリ秒）を返す。
- * 正なら平均より遅く、負なら速い。ラップ1件では0。
- * 存在しない番号・ラップ0件では null。表示の並び順には依存しない。
+ * 指定したラップタイムと平均ラップタイムの差（ミリ秒）を返す。
+ * 正なら平均より遅く、負なら速い。平均が null の場合は null。
+ * 平均は呼び出し側で1回だけ求めて渡す（ラップごとの再計算を避ける）。
  */
-export function averageLapDiffMs(laps: Lap[], lapIndex: number): number | null {
-  const average = averageLapMs(laps);
-  const lap = laps.find((candidate) => candidate.index === lapIndex);
-  if (average === null || !lap) return null;
-  return lap.lapMs - average;
+export function averageLapDiffMs(lapMs: number, averageMs: number | null): number | null {
+  if (averageMs === null) return null;
+  return lapMs - averageMs;
 }
 
 /** 表示用に並び替えたラップ配列を返す（元の配列は変えない）。 */

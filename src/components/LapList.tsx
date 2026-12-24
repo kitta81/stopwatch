@@ -103,7 +103,7 @@ export function LapList({ laps, settings }: LapListProps) {
                   {formatLapDiff(previousLapDiffMs(laps, lap.index), settings.precision)}
                 </Table.Td>
                 <Table.Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                  {formatLapDiff(averageLapDiffMs(laps, lap.index), settings.precision)}
+                  {formatLapDiff(averageLapDiffMs(lap.lapMs, average), settings.precision)}
                 </Table.Td>
                 <Table.Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                   {formatElapsed(lap.splitMs, settings.precision)}
