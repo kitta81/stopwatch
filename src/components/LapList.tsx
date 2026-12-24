@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Paper, Stack, Table, Text } from '@mantine/core';
 import { useState } from 'react';
 import {
+  averageLapDiffMs,
   averageLapMs,
   fastestSlowest,
   formatElapsed,
@@ -17,7 +18,7 @@ interface LapListProps {
   settings: StopwatchSettings;
 }
 
-/** ラップ一覧。ラップタイム・前ラップとの差・スプリットを表示し、最速・最遅にバッジを付ける。 */
+/** ラップ一覧。ラップタイム・前ラップとの差・平均との差・スプリットを表示し、最速・最遅にバッジを付ける。 */
 export function LapList({ laps, settings }: LapListProps) {
   // コピー済み表示は「その内容をコピーしたとき」だけ出す（内容が変わると自動的に戻る）
   const [copiedText, setCopiedText] = useState<string | null>(null);
@@ -73,6 +74,7 @@ export function LapList({ laps, settings }: LapListProps) {
               <Table.Th>ラップ</Table.Th>
               <Table.Th style={{ textAlign: 'right' }}>ラップタイム</Table.Th>
               <Table.Th style={{ textAlign: 'right' }}>前ラップとの差</Table.Th>
+              <Table.Th style={{ textAlign: 'right' }}>平均との差</Table.Th>
               <Table.Th style={{ textAlign: 'right' }}>スプリット</Table.Th>
             </Table.Tr>
           </Table.Thead>
@@ -99,6 +101,9 @@ export function LapList({ laps, settings }: LapListProps) {
                 </Table.Td>
                 <Table.Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                   {formatLapDiff(previousLapDiffMs(laps, lap.index), settings.precision)}
+                </Table.Td>
+                <Table.Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                  {formatLapDiff(averageLapDiffMs(lap.lapMs, average), settings.precision)}
                 </Table.Td>
                 <Table.Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                   {formatElapsed(lap.splitMs, settings.precision)}

@@ -91,13 +91,23 @@ export function previousLapDiffMs(laps: Lap[], lapIndex: number): number | null 
 }
 
 /**
- * 前ラップとの差を符号付きで整形する。同タイムは ±、差がない（null）場合は —。
+ * ラップの差（前ラップとの差・平均との差）を符号付きで整形する。同タイムは ±、差がない（null）場合は —。
  * 表示桁は formatElapsed と同じ切り捨て。
  */
 export function formatLapDiff(diffMs: number | null, precision: DisplayPrecision): string {
   if (diffMs === null) return '—';
   const sign = diffMs > 0 ? '+' : diffMs < 0 ? '-' : '±';
   return `${sign}${formatElapsed(Math.abs(diffMs), precision)}`;
+}
+
+/**
+ * 指定したラップタイムと平均ラップタイムの差（ミリ秒）を返す。
+ * 正なら平均より遅く、負なら速い。平均が null の場合は null。
+ * 平均は呼び出し側で1回だけ求めて渡す（ラップごとの再計算を避ける）。
+ */
+export function averageLapDiffMs(lapMs: number, averageMs: number | null): number | null {
+  if (averageMs === null) return null;
+  return lapMs - averageMs;
 }
 
 /** 表示用に並び替えたラップ配列を返す（元の配列は変えない）。 */

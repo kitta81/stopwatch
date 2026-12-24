@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLap,
+  averageLapDiffMs,
   averageLapMs,
   fastestSlowest,
   formatElapsed,
@@ -251,5 +252,21 @@ describe('previousLapDiffMs / formatLapDiff（前ラップとの差）', () => {
     expect(formatLapDiff(0, 'centisecond')).toBe('±00:00.00');
     expect(formatLapDiff(null, 'centisecond')).toBe('—');
     expect(formatLapDiff(-1_234, 'millisecond')).toBe('-00:01.234');
+  });
+});
+
+describe('averageLapDiffMs（平均ラップとの差）', () => {
+  it('ラップタイムから平均ラップタイムを引いた差を返す', () => {
+    // 平均 7.5秒: 10秒のラップは +2.5秒、5秒のラップは -2.5秒
+    expect(averageLapDiffMs(10_000, 7_500)).toBe(2_500);
+    expect(averageLapDiffMs(5_000, 7_500)).toBe(-2_500);
+  });
+
+  it('平均と同タイムでは0になる', () => {
+    expect(averageLapDiffMs(7_500, 7_500)).toBe(0);
+  });
+
+  it('平均が null の場合は null を返す', () => {
+    expect(averageLapDiffMs(10_000, null)).toBeNull();
   });
 });

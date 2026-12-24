@@ -115,6 +115,21 @@ describe('App', () => {
     expect(rows[3]).toHaveTextContent('—');
   });
 
+  it('ラップ一覧に平均ラップとの差が表示される', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    expect(screen.getByRole('columnheader', { name: '平均との差' })).toBeInTheDocument();
+    const rows = screen.getAllByRole('row');
+    // 新しい順・平均7.50秒: ラップ2（-2.50秒）、ラップ1（+2.50秒）
+    expect(rows[1]).toHaveTextContent('-00:02.50');
+    expect(rows[2]).toHaveTextContent('+00:02.50');
+  });
+
   it('表示桁を0.001秒に変えるとミリ秒まで表示され、設定が保存される', () => {
     setup();
     click(screen.getByRole('button', { name: 'スタート' }));
