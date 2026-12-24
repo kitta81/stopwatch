@@ -6,6 +6,7 @@ import {
   formatElapsed,
   formatLapDiff,
   formatLapsText,
+  formatTotalTimeText,
   lapRangeMs,
   normalizeSettings,
   orderLaps,
@@ -194,6 +195,14 @@ describe('formatLapsText', () => {
 
   it('ラップ0件では見出しだけになる', () => {
     expect(formatLapsText([], 'centisecond')).toBe('ラップ一覧（0件）');
+  });
+});
+
+describe('formatTotalTimeText（合計時間のコピー用テキスト）', () => {
+  it('合計時間をラベル付きで表示桁に合わせて整形する', () => {
+    expect(formatTotalTimeText(61_234, 'centisecond')).toBe('合計時間 01:01.23');
+    expect(formatTotalTimeText(61_234, 'millisecond')).toBe('合計時間 01:01.234');
+    expect(formatTotalTimeText(0, 'centisecond')).toBe('合計時間 00:00.00');
   });
 });
 

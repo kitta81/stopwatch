@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { LapList } from './components/LapList';
-import { formatElapsed } from './domain/logic';
+import { formatElapsed, formatTotalTimeText } from './domain/logic';
 import { loadSettings, saveSettings } from './domain/storage';
 import type { DisplayPrecision, LapOrder, StopwatchSettings } from './domain/types';
 import { useStopwatch } from './hooks/useStopwatch';
@@ -23,6 +23,29 @@ export default function App() {
   useEffect(() => {
     saveSettings(settings);
   }, [settings]);
+
+  // コピー済み表示は2秒間出す（計測中は経過時間が変わり続けるため、
+  // 内容との一致で判定すると表示が一瞬で消えてしまう）
+  const [totalCopied, setTotalCopied] = useState(false);
+  const totalText = formatTotalTimeText(elapsedMs, settings.precision);
+
+  useEffect(() => {
+    if (!totalCopied) return;
+    const timer = setTimeout(() => setTotalCopied(false), 2_000);
+    return () => clearTimeout(timer);
+  }, [totalCopied]);
+
+  const handleCopyTotal = async () => {
+    // 非セキュアなコンテキスト等では navigator.clipboard が無いことがある
+    if (!navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(totalText);
+      setTotalCopied(true);
+    } catch {
+      // コピーできなくても計測は続ける（表示は変えない）
+      setTotalCopied(false);
+    }
+  };
 
   const running = status === 'running';
   const startLabel = status === 'paused' ? '再開' : 'スタート';
@@ -73,6 +96,14 @@ export default function App() {
                   リセット
                 </Button>
               </Group>
+              <Button
+                variant="light"
+                onClick={handleCopyTotal}
+                disabled={elapsedMs === 0}
+                style={{ width: '100%' }}
+              >
+                {totalCopied ? '合計時間をコピーしました' : '合計時間をコピー'}
+              </Button>
             </Stack>
           </Paper>
 
