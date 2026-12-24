@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.6.0...stopwatch-v0.7.0) (2026-12-24)
+
+
+### 新機能
+
+* 各ラップの平均ラップとの差表示を追加する ([#21](https://github.com/kitta81/stopwatch/issues/21)) ([d24babe](https://github.com/kitta81/stopwatch/commit/d24babe49b54b06d1fd364379f6cf5aa4835d0f6))
+* 合計時間のコピーボタンを追加する ([#18](https://github.com/kitta81/stopwatch/issues/18)) ([fba6cbf](https://github.com/kitta81/stopwatch/commit/fba6cbfea4f921880db8c594d0bbea7f0a3b3f8c))
+
 ## [0.6.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.5.0...stopwatch-v0.6.0) (2026-12-23)
 
 
