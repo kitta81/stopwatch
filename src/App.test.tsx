@@ -202,7 +202,7 @@ describe('App', () => {
     expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
   });
 
-  it('合計時間をコピーでき、経過時間が変わると表示が戻る', async () => {
+  it('合計時間をコピーでき、コピー済み表示は2秒後に戻る', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     setup();
@@ -218,8 +218,10 @@ describe('App', () => {
     expect(writeText).toHaveBeenCalledWith('合計時間 00:15.00');
     expect(screen.getByRole('button', { name: '合計時間をコピーしました' })).toBeInTheDocument();
 
-    // 再開して経過時間が変わると表示が戻る
+    // 再開して計測中でも2秒間はコピー済み表示が残り、その後戻る
     click(screen.getByRole('button', { name: '再開' }));
+    advance(1_000);
+    expect(screen.getByRole('button', { name: '合計時間をコピーしました' })).toBeInTheDocument();
     advance(1_000);
     expect(screen.getByRole('button', { name: '合計時間をコピー' })).toBeInTheDocument();
   });

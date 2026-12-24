@@ -24,20 +24,26 @@ export default function App() {
     saveSettings(settings);
   }, [settings]);
 
-  // コピー済み表示は「その内容をコピーしたとき」だけ出す（経過時間が変わると自動的に戻る）
-  const [copiedTotalText, setCopiedTotalText] = useState<string | null>(null);
+  // コピー済み表示は2秒間出す（計測中は経過時間が変わり続けるため、
+  // 内容との一致で判定すると表示が一瞬で消えてしまう）
+  const [totalCopied, setTotalCopied] = useState(false);
   const totalText = formatTotalTimeText(elapsedMs, settings.precision);
-  const totalCopied = copiedTotalText === totalText;
+
+  useEffect(() => {
+    if (!totalCopied) return;
+    const timer = setTimeout(() => setTotalCopied(false), 2_000);
+    return () => clearTimeout(timer);
+  }, [totalCopied]);
 
   const handleCopyTotal = async () => {
     // 非セキュアなコンテキスト等では navigator.clipboard が無いことがある
     if (!navigator.clipboard) return;
     try {
       await navigator.clipboard.writeText(totalText);
-      setCopiedTotalText(totalText);
+      setTotalCopied(true);
     } catch {
       // コピーできなくても計測は続ける（表示は変えない）
-      setCopiedTotalText(null);
+      setTotalCopied(false);
     }
   };
 
