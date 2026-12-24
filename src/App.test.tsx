@@ -202,6 +202,53 @@ describe('App', () => {
     expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
   });
 
+  it('合計時間をコピーでき、経過時間が変わると表示が戻る', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup();
+    // 経過0ではコピーできない
+    expect(screen.getByRole('button', { name: '合計時間をコピー' })).toBeDisabled();
+
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(15_000);
+    click(screen.getByRole('button', { name: 'ストップ' }));
+    await act(async () => {
+      click(screen.getByRole('button', { name: '合計時間をコピー' }));
+    });
+    expect(writeText).toHaveBeenCalledWith('合計時間 00:15.00');
+    expect(screen.getByRole('button', { name: '合計時間をコピーしました' })).toBeInTheDocument();
+
+    // 再開して経過時間が変わると表示が戻る
+    click(screen.getByRole('button', { name: '再開' }));
+    advance(1_000);
+    expect(screen.getByRole('button', { name: '合計時間をコピー' })).toBeInTheDocument();
+  });
+
+  it('合計時間のコピーに失敗しても計測は止まらず、ボタン表示は変わらない', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(5_000);
+    await act(async () => {
+      click(screen.getByRole('button', { name: '合計時間をコピー' }));
+    });
+    expect(screen.getByRole('button', { name: '合計時間をコピー' })).toBeInTheDocument();
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+  });
+
+  it('クリップボードが使えない環境でも合計時間のコピーで落ちない', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(5_000);
+    await act(async () => {
+      click(screen.getByRole('button', { name: '合計時間をコピー' }));
+    });
+    expect(screen.getByRole('button', { name: '合計時間をコピー' })).toBeInTheDocument();
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+  });
+
   it('保存済み設定が復元される（計測状態は復元されない）', () => {
     localStorage.setItem(
       SETTINGS_KEY,
