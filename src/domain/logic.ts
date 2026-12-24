@@ -121,6 +121,11 @@ export function formatLapsText(laps: Lap[], precision: DisplayPrecision): string
   return [`ラップ一覧（${laps.length}件）`, ...averageLine, ...lines].join('\n');
 }
 
+/** 合計時間（経過時間）をコピー用のテキストにする。表示桁に合わせる。 */
+export function formatTotalTimeText(elapsedMs: number, precision: DisplayPrecision): string {
+  return `合計時間 ${formatElapsed(elapsedMs, precision)}`;
+}
+
 /** 設定を正規化する。未知の値は既定値に寄せる。 */
 export function normalizeSettings(input: Partial<StopwatchSettings>): StopwatchSettings {
   return {
