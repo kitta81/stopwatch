@@ -12,10 +12,10 @@
 | ファイル                     | 主な公開物                                                                                                                                                    | 役割                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `src/domain/types.ts`        | `StopwatchStatus` / `Lap` / `StopwatchSettings` 等                                                                                                            | 型の定義                                                                                |
-| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `lapRangeMs` / `previousLapDiffMs` / `formatLapDiff` / `orderLaps` / `formatLapsText` / `formatTotalTimeText` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                                              |
+| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `averageLapDiffMs` / `lapRangeMs` / `previousLapDiffMs` / `formatLapDiff` / `orderLaps` / `formatLapsText` / `formatTotalTimeText` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                                              |
 | `src/domain/storage.ts`      | `loadSettings` / `saveSettings`                                                                                                                               | localStorage への設定の保存・読み込みと、壊れたデータの防御                             |
 | `src/hooks/useStopwatch.ts`  | `useStopwatch`                                                                                                                                                | 計測状態（状態・経過時間・ラップ）と操作                                                |
-| `src/components/LapList.tsx` | `LapList`                                                                                                                                                     | ラップ一覧（ラップタイム・前ラップとの差・スプリット・最速/最遅バッジ・テキストコピー） |
+| `src/components/LapList.tsx` | `LapList`                                                                                                                                                     | ラップ一覧（ラップタイム・前ラップとの差・平均との差・スプリット・最速/最遅バッジ・テキストコピー） |
 | `src/App.tsx`                | `App` コンポーネント                                                                                                                                          | 組み立て専用。設定の状態と保存の同期                                                    |
 | `src/main.tsx`               | —                                                                                                                                                             | エントリポイント                                                                        |
 
@@ -33,7 +33,7 @@
 
 - 設定は React の state で持ち、初期値は localStorage から読み込む。設定が変わるたびに保存する（`useEffect`）
 - 計測状態は `useStopwatch` の state / ref で持ち、保存しない。再読み込みで待機中に戻るのが仕様（spec.md「保存仕様」）
-- 最速・最遅・平均ラップタイム・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する。最速・最遅の差は `lapRangeMs`（最遅−最速、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。前ラップとの差は記録順のラップ配列から `previousLapDiffMs`（1件目・存在しない番号は null）で求め、`formatLapDiff` で符号付き整形する（表示の並び順には依存しない）
+- 最速・最遅・平均ラップタイム・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する。最速・最遅の差は `lapRangeMs`（最遅−最速、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。前ラップとの差は記録順のラップ配列から `previousLapDiffMs`（1件目・存在しない番号は null）で求め、`formatLapDiff` で符号付き整形する（表示の並び順には依存しない）。平均との差は `averageLapDiffMs`（当該ラップタイム−平均、ラップ1件では0、存在しない番号は null）で求め、同じく `formatLapDiff` で整形する
 
 ## 4. 保存
 
@@ -44,7 +44,7 @@
 
 ## 5. テスト
 
-- ロジック（表示整形の切り捨て・時間表示・ラップ算出・最速/最遅・最速・最遅の差・前ラップとの差・並び順・コピー用テキスト整形（ラップ・合計時間）・設定の正規化）と保存（往復・壊れたデータ・正規化・保存失敗）は単体テストで検証する
+- ロジック（表示整形の切り捨て・時間表示・ラップ算出・最速/最遅・最速・最遅の差・前ラップとの差・平均との差・並び順・コピー用テキスト整形（ラップ・合計時間）・設定の正規化）と保存（往復・壊れたデータ・正規化・保存失敗）は単体テストで検証する
 - 計測フックは fake timers と `performance.now` のモックで、開始・一時停止・再開・ラップ・リセット・不正操作の無視を検証する
 - 画面は React Testing Library で、初期表示・計測操作・ラップ表示・ラップのコピーと合計時間のコピー（成功・失敗・内容変更での表示復帰）・設定変更と保存・設定復元を検証する
 - E2E（Playwright）はタイトル・初期表示と、スタート→ラップ→ストップ→リセットの操作、設定の再読み込み後の復元（計測状態は戻らないこと）を確認する
