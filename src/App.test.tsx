@@ -188,6 +188,28 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'ラップをコピー' })).toBeInTheDocument();
   });
 
+  it('ラップ一覧をCSVでコピーでき、内容が変わると表示が戻る', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup();
+    expect(screen.queryByRole('button', { name: 'CSVをコピー' })).not.toBeInTheDocument();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    await act(async () => {
+      click(screen.getByRole('button', { name: 'CSVをコピー' }));
+    });
+    expect(writeText).toHaveBeenCalledWith(
+      ['ラップ,ラップタイム,スプリット', '2,00:05.00,00:15.00', '1,00:10.00,00:10.00'].join('\n'),
+    );
+    expect(screen.getByRole('button', { name: 'CSVをコピーしました' })).toBeInTheDocument();
+    advance(3_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    expect(screen.getByRole('button', { name: 'CSVをコピー' })).toBeInTheDocument();
+  });
+
   it('コピーに失敗しても計測は止まらず、ボタン表示は変わらない', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
