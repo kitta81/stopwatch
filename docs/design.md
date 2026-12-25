@@ -9,15 +9,15 @@
 - 保存するのは設定（表示桁・ラップの並び順）のみで、localStorage に置く。計測状態は保存しない。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                     | 主な公開物                                                                                                                                                    | 役割                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`        | `StopwatchStatus` / `Lap` / `StopwatchSettings` 等                                                                                                            | 型の定義                                                                                |
-| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `averageLapDiffMs` / `lapRangeMs` / `previousLapDiffMs` / `formatLapDiff` / `orderLaps` / `formatLapsText` / `formatTotalTimeText` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                                              |
-| `src/domain/storage.ts`      | `loadSettings` / `saveSettings`                                                                                                                               | localStorage への設定の保存・読み込みと、壊れたデータの防御                             |
-| `src/hooks/useStopwatch.ts`  | `useStopwatch`                                                                                                                                                | 計測状態（状態・経過時間・ラップ）と操作                                                |
-| `src/components/LapList.tsx` | `LapList`                                                                                                                                                     | ラップ一覧（ラップタイム・前ラップとの差・平均との差・スプリット・最速/最遅バッジ・テキストコピー） |
-| `src/App.tsx`                | `App` コンポーネント                                                                                                                                          | 組み立て専用。設定の状態と保存の同期                                                    |
-| `src/main.tsx`               | —                                                                                                                                                             | エントリポイント                                                                        |
+| ファイル                     | 主な公開物                                                                                                                                                                                                                                  | 役割                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/domain/types.ts`        | `StopwatchStatus` / `Lap` / `StopwatchSettings` 等                                                                                                                                                                                          | 型の定義                                                                                                 |
+| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `averageLapDiffMs` / `lapRangeMs` / `previousLapDiffMs` / `formatLapDiff` / `orderLaps` / `formatLapsText` / `formatLapsCsv` / `formatTotalTimeText` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                                                               |
+| `src/domain/storage.ts`      | `loadSettings` / `saveSettings`                                                                                                                                                                                                             | localStorage への設定の保存・読み込みと、壊れたデータの防御                                              |
+| `src/hooks/useStopwatch.ts`  | `useStopwatch`                                                                                                                                                                                                                              | 計測状態（状態・経過時間・ラップ）と操作                                                                 |
+| `src/components/LapList.tsx` | `LapList`                                                                                                                                                                                                                                   | ラップ一覧（ラップタイム・前ラップとの差・平均との差・スプリット・最速/最遅バッジ・テキスト／CSVコピー） |
+| `src/App.tsx`                | `App` コンポーネント                                                                                                                                                                                                                        | 組み立て専用。設定の状態と保存の同期                                                                     |
+| `src/main.tsx`               | —                                                                                                                                                                                                                                           | エントリポイント                                                                                         |
 
 ## 2. 計測の仕組み
 
@@ -27,7 +27,7 @@
 - ラップは `addLap` でイミュータブルに追加する。ラップタイムは前回スプリットとの差で、負にはならないよう下限を置く
 - 表示整形は `formatElapsed`: 切り捨て、1時間未満は `MM:SS.cc`（ミリ秒設定では `.mmm`）、1時間以上は `H:MM:SS.cc`。負・非有限値は0として扱う
 - 合計時間のコピー用テキストは `formatTotalTimeText`（純粋関数）で作り、`App` が `navigator.clipboard.writeText` でコピーする。コピー済み表示は2秒間維持してから戻す（計測中は経過時間が変わり続けるため、内容一致で判定すると一瞬で消える）。失敗時の扱いはラップのコピーと同じで、経過0ではボタンを無効化する
-- ラップのコピー用テキストは `formatLapsText`（純粋関数）で作る。表示中の並び順・表示桁のまま見出し＋各ラップ1行とし、`LapList` が `navigator.clipboard.writeText` でコピーする。コピー済み表示はコピーしたテキストと現在のテキストが一致するときだけ出し、内容が変わると自動で戻る。失敗時は例外を握りつぶして計測を続ける
+- ラップのコピー用テキストは `formatLapsText`、CSVは `formatLapsCsv`（見出し行＋カンマ区切り、どちらも純粋関数）で作る。表示中の並び順・表示桁のまま見出し＋各ラップ1行とし、`LapList` が `navigator.clipboard.writeText` でコピーする。コピー済み表示はコピーしたテキストと現在のテキストが一致するときだけ出し、内容が変わると自動で戻る。失敗時は例外を握りつぶして計測を続ける
 
 ## 3. 状態と更新
 

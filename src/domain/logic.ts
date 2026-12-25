@@ -131,6 +131,19 @@ export function formatLapsText(laps: Lap[], precision: DisplayPrecision): string
   return [`ラップ一覧（${laps.length}件）`, ...averageLine, ...lines].join('\n');
 }
 
+/**
+ * ラップ一覧をCSV形式のテキストにする。渡された並び順のまま、
+ * 見出し行と各ラップ（番号・ラップタイム・スプリット）をカンマ区切りで並べる。
+ * 値にカンマや改行は含まれないため引用符は付けない。
+ */
+export function formatLapsCsv(laps: Lap[], precision: DisplayPrecision): string {
+  const lines = laps.map(
+    (lap) =>
+      `${lap.index},${formatElapsed(lap.lapMs, precision)},${formatElapsed(lap.splitMs, precision)}`,
+  );
+  return ['ラップ,ラップタイム,スプリット', ...lines].join('\n');
+}
+
 /** 合計時間（経過時間）をコピー用のテキストにする。表示桁に合わせる。 */
 export function formatTotalTimeText(elapsedMs: number, precision: DisplayPrecision): string {
   return `合計時間 ${formatElapsed(elapsedMs, precision)}`;

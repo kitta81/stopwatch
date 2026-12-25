@@ -6,6 +6,7 @@ import {
   fastestSlowest,
   formatElapsed,
   formatLapDiff,
+  formatLapsCsv,
   formatLapsText,
   lapRangeMs,
   orderLaps,
@@ -22,6 +23,7 @@ interface LapListProps {
 export function LapList({ laps, settings }: LapListProps) {
   // コピー済み表示は「その内容をコピーしたとき」だけ出す（内容が変わると自動的に戻る）
   const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [copiedCsv, setCopiedCsv] = useState<string | null>(null);
 
   if (laps.length === 0) {
     return (
@@ -36,16 +38,18 @@ export function LapList({ laps, settings }: LapListProps) {
   const ordered = orderLaps(laps, settings.lapOrder);
   const lapsText = formatLapsText(ordered, settings.precision);
   const copied = copiedText === lapsText;
+  const lapsCsv = formatLapsCsv(ordered, settings.precision);
+  const csvCopied = copiedCsv === lapsCsv;
 
-  const handleCopy = async () => {
+  const copyToClipboard = async (text: string, setCopied: (value: string | null) => void) => {
     // 非セキュアなコンテキスト等では navigator.clipboard が無いことがある
     if (!navigator.clipboard) return;
     try {
-      await navigator.clipboard.writeText(lapsText);
-      setCopiedText(lapsText);
+      await navigator.clipboard.writeText(text);
+      setCopied(text);
     } catch {
       // コピーできなくても計測は続ける（表示は変えない）
-      setCopiedText(null);
+      setCopied(null);
     }
   };
 
@@ -54,9 +58,22 @@ export function LapList({ laps, settings }: LapListProps) {
       <Stack gap="xs">
         <Group justify="space-between" align="center">
           <Text fw={500}>ラップ一覧（{laps.length}件）</Text>
-          <Button variant="light" size="sm" onClick={handleCopy}>
-            {copied ? 'コピーしました' : 'ラップをコピー'}
-          </Button>
+          <Group gap="xs">
+            <Button
+              variant="light"
+              size="sm"
+              onClick={() => void copyToClipboard(lapsText, setCopiedText)}
+            >
+              {copied ? 'コピーしました' : 'ラップをコピー'}
+            </Button>
+            <Button
+              variant="light"
+              size="sm"
+              onClick={() => void copyToClipboard(lapsCsv, setCopiedCsv)}
+            >
+              {csvCopied ? 'CSVをコピーしました' : 'CSVをコピー'}
+            </Button>
+          </Group>
         </Group>
         {average !== null && (
           <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
