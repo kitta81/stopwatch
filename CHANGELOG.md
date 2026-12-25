@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.7.0...stopwatch-v0.8.0) (2026-12-25)
+
+
+### 新機能
+
+* ラップ一覧のCSVコピーボタンを追加する ([#23](https://github.com/kitta81/stopwatch/issues/23)) ([13e4348](https://github.com/kitta81/stopwatch/commit/13e43481eaae05ad083aae25e5922d1ec7935a58))
+
 ## [0.7.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.6.0...stopwatch-v0.7.0) (2026-12-24)
 
 
