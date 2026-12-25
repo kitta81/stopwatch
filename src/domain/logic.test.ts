@@ -6,6 +6,7 @@ import {
   fastestSlowest,
   formatElapsed,
   formatLapDiff,
+  formatLapsCsv,
   formatLapsText,
   formatTotalTimeText,
   lapRangeMs,
@@ -196,6 +197,22 @@ describe('formatLapsText', () => {
 
   it('ラップ0件では見出しだけになる', () => {
     expect(formatLapsText([], 'centisecond')).toBe('ラップ一覧（0件）');
+  });
+});
+
+describe('formatLapsCsv（ラップ一覧のCSVコピー用テキスト）', () => {
+  it('見出し行と各ラップをカンマ区切りで並べる', () => {
+    const laps: Lap[] = [
+      { index: 2, splitMs: 15_000, lapMs: 5_000 },
+      { index: 1, splitMs: 10_000, lapMs: 10_000 },
+    ];
+    expect(formatLapsCsv(laps, 'centisecond')).toBe(
+      ['ラップ,ラップタイム,スプリット', '2,00:05.00,00:15.00', '1,00:10.00,00:10.00'].join('\n'),
+    );
+    expect(formatLapsCsv(laps, 'millisecond')).toContain('2,00:05.000,00:15.000');
+  });
+  it('ラップ0件では見出し行だけになる', () => {
+    expect(formatLapsCsv([], 'centisecond')).toBe('ラップ,ラップタイム,スプリット');
   });
 });
 
