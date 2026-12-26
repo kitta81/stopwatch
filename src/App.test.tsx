@@ -312,6 +312,39 @@ describe('App', () => {
     expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
   });
 
+  it('スペースキーで開始・停止・再開でき、案内文が出る', () => {
+    setup();
+    expect(screen.getByText(/スペースキーでも開始・停止できます/)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: ' ', code: 'Space' });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+    advance(5_000);
+    fireEvent.keyDown(window, { key: ' ', code: 'Space' });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('一時停止中');
+    expect(screen.getByLabelText('経過時間')).toHaveTextContent('00:05.00');
+    fireEvent.keyDown(window, { key: ' ', code: 'Space' });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+  });
+
+  it('スペースキーの長押し繰り返し・修飾キー併用では切り替わらない', () => {
+    setup();
+    fireEvent.keyDown(window, { key: ' ', code: 'Space', repeat: true });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+    fireEvent.keyDown(window, { key: ' ', code: 'Space', ctrlKey: true });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+    fireEvent.keyDown(window, { key: ' ', code: 'Space', metaKey: true });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+    fireEvent.keyDown(window, { key: 'a', code: 'KeyA' });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+  });
+
+  it('ボタンにフォーカスがある場合はスペースキーで切り替わらない', () => {
+    setup();
+    const startButton = screen.getByRole('button', { name: 'スタート' });
+    startButton.focus();
+    fireEvent.keyDown(startButton, { key: ' ', code: 'Space' });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+  });
+
   it('保存済み設定が復元される（計測状態は復元されない）', () => {
     localStorage.setItem(
       SETTINGS_KEY,
