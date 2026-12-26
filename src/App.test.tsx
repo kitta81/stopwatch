@@ -337,6 +337,14 @@ describe('App', () => {
     expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
   });
 
+  it('ボタンにフォーカスがある場合はスペースキーで切り替わらない', () => {
+    setup();
+    const startButton = screen.getByRole('button', { name: 'スタート' });
+    startButton.focus();
+    fireEvent.keyDown(startButton, { key: ' ', code: 'Space' });
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
+  });
+
   it('保存済み設定が復元される（計測状態は復元されない）', () => {
     localStorage.setItem(
       SETTINGS_KEY,

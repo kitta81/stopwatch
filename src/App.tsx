@@ -52,8 +52,8 @@ export default function App() {
 
   // スペースキーで開始・停止するショートカット。入力欄フォーカス中・
   // 修飾キー併用時・キー長押しの繰り返し・変換中では誤発火しないよう対象外にする。
-  // ボタン等にフォーカスがある場合も、既定のボタン起動やスクロールを止めて
-  // 開始・停止の切り替えだけを行う。
+  // ボタンにフォーカスがある場合はボタンの既定動作（スペースで起動）を優先し、
+  // ショートカットでは切り替えない。
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.code !== 'Space' && event.key !== ' ') return;
@@ -68,6 +68,7 @@ export default function App() {
         isTextInput ||
         target instanceof HTMLTextAreaElement ||
         target instanceof HTMLSelectElement ||
+        target instanceof HTMLButtonElement ||
         (target instanceof HTMLElement && target.isContentEditable)
       ) {
         return;
