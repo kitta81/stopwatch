@@ -18,7 +18,7 @@ import { useStopwatch } from './hooks/useStopwatch';
 
 export default function App() {
   const [settings, setSettings] = useState<StopwatchSettings>(() => loadSettings());
-  const { status, elapsedMs, laps, start, stop, reset, lap } = useStopwatch();
+  const { status, elapsedMs, laps, start, stop, reset, lap, removeLap } = useStopwatch();
 
   useEffect(() => {
     saveSettings(settings);
@@ -142,7 +142,7 @@ export default function App() {
             </div>
           </Group>
 
-          <LapList laps={laps} settings={settings} />
+          <LapList laps={laps} settings={settings} onRemoveLap={removeLap} />
         </Stack>
       </Container>
     </MantineProvider>

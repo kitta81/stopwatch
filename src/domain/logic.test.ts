@@ -13,6 +13,7 @@ import {
   normalizeSettings,
   orderLaps,
   previousLapDiffMs,
+  removeLap,
 } from './logic';
 import type { Lap } from './types';
 
@@ -65,6 +66,30 @@ describe('addLap', () => {
   it('経過が前回以下でもラップタイムは負にならない', () => {
     const laps = addLap([{ index: 1, splitMs: 5000, lapMs: 5000 }], 4000);
     expect(laps[1]).toEqual({ index: 2, splitMs: 5000, lapMs: 0 });
+  });
+});
+
+describe('removeLap', () => {
+  const laps: Lap[] = [
+    { index: 1, splitMs: 10_000, lapMs: 10_000 },
+    { index: 2, splitMs: 15_000, lapMs: 5_000 },
+    { index: 3, splitMs: 21_500, lapMs: 6_500 },
+  ];
+
+  it('指定したラップだけを消し、番号を振り直してラップタイムを再計算する', () => {
+    expect(removeLap(laps, 2)).toEqual([
+      { index: 1, splitMs: 10_000, lapMs: 10_000 },
+      { index: 2, splitMs: 21_500, lapMs: 11_500 },
+    ]);
+  });
+
+  it('1件目を消すと次のラップタイムはスプリットそのものになる', () => {
+    expect(removeLap(laps, 1)[0]).toEqual({ index: 1, splitMs: 15_000, lapMs: 15_000 });
+  });
+
+  it('存在しない番号では何も変えず、元の配列も書き換えない', () => {
+    expect(removeLap(laps, 99)).toBe(laps);
+    expect(laps).toHaveLength(3);
   });
 });
 

@@ -17,10 +17,11 @@ import type { Lap, StopwatchSettings } from '../domain/types';
 interface LapListProps {
   laps: Lap[];
   settings: StopwatchSettings;
+  onRemoveLap: (lapIndex: number) => void;
 }
 
 /** ラップ一覧。ラップタイム・前ラップとの差・平均との差・スプリットを表示し、最速・最遅にバッジを付ける。 */
-export function LapList({ laps, settings }: LapListProps) {
+export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
   // コピー済み表示は「その内容をコピーしたとき」だけ出す（内容が変わると自動的に戻る）
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [copiedCsv, setCopiedCsv] = useState<string | null>(null);
@@ -93,6 +94,7 @@ export function LapList({ laps, settings }: LapListProps) {
               <Table.Th style={{ textAlign: 'right' }}>前ラップとの差</Table.Th>
               <Table.Th style={{ textAlign: 'right' }}>平均との差</Table.Th>
               <Table.Th style={{ textAlign: 'right' }}>スプリット</Table.Th>
+              <Table.Th style={{ textAlign: 'right' }}>操作</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -124,6 +126,17 @@ export function LapList({ laps, settings }: LapListProps) {
                 </Table.Td>
                 <Table.Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                   {formatElapsed(lap.splitMs, settings.precision)}
+                </Table.Td>
+                <Table.Td style={{ textAlign: 'right' }}>
+                  <Button
+                    variant="light"
+                    color="red"
+                    size="xs"
+                    aria-label={`ラップ${lap.index}を削除`}
+                    onClick={() => onRemoveLap(lap.index)}
+                  >
+                    削除
+                  </Button>
                 </Table.Td>
               </Table.Tr>
             ))}

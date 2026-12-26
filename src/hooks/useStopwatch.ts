@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { addLap } from '../domain/logic';
+import { addLap, removeLap } from '../domain/logic';
 import type { Lap, StopwatchStatus } from '../domain/types';
 
 /** 表示更新の間隔（ミリ秒）。経過時間自体は performance.now() の差分で求める。 */
@@ -58,5 +58,9 @@ export function useStopwatch() {
     setLaps((prev) => addLap(prev, now));
   }, [currentElapsed]);
 
-  return { status, elapsedMs, laps, start, stop, reset, lap };
+  const removeLapByIndex = useCallback((lapIndex: number) => {
+    setLaps((prev) => removeLap(prev, lapIndex));
+  }, []);
+
+  return { status, elapsedMs, laps, start, stop, reset, lap, removeLap: removeLapByIndex };
 }
