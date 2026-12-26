@@ -39,6 +39,21 @@ export function addLap(laps: Lap[], elapsedMs: number): Lap[] {
 }
 
 /**
+ * 指定した番号のラップを1件削除した新しい配列を返す（イミュータブル）。
+ * スプリットは変えず、残りの番号を1から振り直し、ラップタイムは
+ * 残りの前回スプリットとの差で再計算する。存在しない番号では内容を変えない。
+ */
+export function removeLap(laps: Lap[], lapIndex: number): Lap[] {
+  const remaining = laps.filter((lap) => lap.index !== lapIndex);
+  let previousSplit = 0;
+  return remaining.map((lap, i) => {
+    const lapMs = lap.splitMs - previousSplit;
+    previousSplit = lap.splitMs;
+    return { index: i + 1, splitMs: lap.splitMs, lapMs };
+  });
+}
+
+/**
  * 最速・最遅ラップの番号を返す。ラップが2件未満、または全て同タイムの場合は
  * どちらも null（強調しない）。同タイムが複数ある場合は最初のものを返す。
  */
