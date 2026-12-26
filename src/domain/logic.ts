@@ -44,6 +44,8 @@ export function addLap(laps: Lap[], elapsedMs: number): Lap[] {
  * 残りの前回スプリットとの差で再計算する。存在しない番号では内容を変えない。
  */
 export function removeLap(laps: Lap[], lapIndex: number): Lap[] {
+  // 存在しない番号では元の配列をそのまま返し、不要な再レンダリングを避ける
+  if (!laps.some((lap) => lap.index === lapIndex)) return laps;
   const remaining = laps.filter((lap) => lap.index !== lapIndex);
   let previousSplit = 0;
   return remaining.map((lap, i) => {

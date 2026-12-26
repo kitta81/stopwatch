@@ -88,7 +88,7 @@ describe('removeLap', () => {
   });
 
   it('存在しない番号では何も変えず、元の配列も書き換えない', () => {
-    expect(removeLap(laps, 99)).toEqual(laps);
+    expect(removeLap(laps, 99)).toBe(laps);
     expect(laps).toHaveLength(3);
   });
 });
