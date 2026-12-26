@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.8.0...stopwatch-v0.9.0) (2026-12-26)
+
+
+### 新機能
+
+* スペースキーで開始・停止できるようにする ([#29](https://github.com/kitta81/stopwatch/issues/29)) ([d53f3f6](https://github.com/kitta81/stopwatch/commit/d53f3f626083e9a629c89332d97439b5b835b98d))
+* ラップを1件削除するボタンを追加する ([#26](https://github.com/kitta81/stopwatch/issues/26)) ([8dea69f](https://github.com/kitta81/stopwatch/commit/8dea69f810e5596a3dc7065d2c82bef7120fde34))
+
 ## [0.8.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.7.0...stopwatch-v0.8.0) (2026-12-25)
 
 
