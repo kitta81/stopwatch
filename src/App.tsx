@@ -50,6 +50,39 @@ export default function App() {
   const running = status === 'running';
   const startLabel = status === 'paused' ? '再開' : 'スタート';
 
+  // スペースキーで開始・停止するショートカット。入力欄フォーカス中・
+  // 修飾キー併用時・キー長押しの繰り返し・変換中では誤発火しないよう対象外にする。
+  // ボタン等にフォーカスがある場合も、既定のボタン起動やスクロールを止めて
+  // 開始・停止の切り替えだけを行う。
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' && event.key !== ' ') return;
+      if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const target = event.target;
+      const isTextInput =
+        target instanceof HTMLInputElement &&
+        !['checkbox', 'radio', 'button', 'submit', 'reset', 'range'].includes(target.type);
+      if (
+        isTextInput ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (running) {
+        stop();
+      } else {
+        start();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [running, start, stop]);
+
   return (
     <MantineProvider defaultColorScheme="auto">
       <Container size="sm" py="xl">
@@ -96,6 +129,9 @@ export default function App() {
                   リセット
                 </Button>
               </Group>
+              <Text size="sm" c="dimmed">
+                スペースキーでも開始・停止できます
+              </Text>
               <Button
                 variant="light"
                 onClick={handleCopyTotal}
