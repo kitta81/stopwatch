@@ -86,6 +86,30 @@ describe('App', () => {
     expect(rows[2]).toHaveTextContent('最遅');
   });
 
+  it('ラップを1件削除でき、残りの番号とラップタイムが振り直される', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(10_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(5_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(6_500);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    click(screen.getByRole('button', { name: 'ラップ2を削除' }));
+    expect(screen.getByText('ラップ一覧（2件）')).toBeInTheDocument();
+    expect(screen.getByLabelText('計測状態')).toHaveTextContent('計測中');
+    const rows = screen.getAllByRole('row');
+    // 新しい順: 旧ラップ3がラップ2になり、区間は21.50-10.00=11.50秒
+    expect(rows[1]).toHaveTextContent('00:11.50');
+    expect(rows[1]).toHaveTextContent('00:21.50');
+    expect(screen.queryByRole('button', { name: 'ラップ3を削除' })).not.toBeInTheDocument();
+
+    click(screen.getByRole('button', { name: 'ラップ2を削除' }));
+    click(screen.getByRole('button', { name: 'ラップ1を削除' }));
+    expect(screen.getByText(/ラップはまだありません/)).toBeInTheDocument();
+  });
+
   it('最速・最遅の差はラップ1件では表示されず、同タイムでは0になる', () => {
     setup();
     click(screen.getByRole('button', { name: 'スタート' }));
