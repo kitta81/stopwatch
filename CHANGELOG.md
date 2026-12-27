@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.9.0...stopwatch-v0.10.0) (2026-12-27)
+
+
+### 新機能
+
+* ラップタイム中央値を表示する ([#31](https://github.com/kitta81/stopwatch/issues/31)) ([6090bbb](https://github.com/kitta81/stopwatch/commit/6090bbb7ddc50d982d1a2b428fba45c23a621fcd))
+
 ## [0.9.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.8.0...stopwatch-v0.9.0) (2026-12-26)
 
 
