@@ -10,6 +10,7 @@ import {
   formatLapsText,
   formatTotalTimeText,
   lapRangeMs,
+  medianLapMs,
   normalizeSettings,
   orderLaps,
   previousLapDiffMs,
@@ -310,5 +311,20 @@ describe('averageLapDiffMs（平均ラップとの差）', () => {
 
   it('平均が null の場合は null を返す', () => {
     expect(averageLapDiffMs(10_000, null)).toBeNull();
+  });
+});
+
+describe('medianLapMs（ラップタイム中央値）', () => {
+  const lap = (index: number, lapMs: number): Lap => ({ index, splitMs: lapMs, lapMs });
+  it('奇数件では中央の値、偶数件では中央2値の平均を返す', () => {
+    expect(medianLapMs([lap(1, 10_000), lap(2, 5_000), lap(3, 6_500)])).toBe(6_500);
+    expect(medianLapMs([lap(1, 10_000), lap(2, 5_000)])).toBe(7_500);
+    expect(medianLapMs([lap(1, 3_210)])).toBe(3_210);
+  });
+  it('ラップ0件では null を返し、元の配列を変更しない', () => {
+    const laps = [lap(1, 10_000), lap(2, 5_000), lap(3, 6_500)];
+    medianLapMs(laps);
+    expect(laps.map((l) => l.lapMs)).toEqual([10_000, 5_000, 6_500]);
+    expect(medianLapMs([])).toBeNull();
   });
 });

@@ -81,6 +81,18 @@ export function averageLapMs(laps: Lap[]): number | null {
 }
 
 /**
+ * ラップタイム（区間）の中央値（ミリ秒）を返す。
+ * 昇順に並べ、奇数件では中央の値、偶数件では中央2値の平均。
+ * ラップが0件のときは null（中央値を表示しない）。元の配列は変更しない。
+ */
+export function medianLapMs(laps: Lap[]): number | null {
+  if (laps.length === 0) return null;
+  const sorted = laps.map((lap) => lap.lapMs).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
  * 最速・最遅ラップのラップタイムの差（ミリ秒）を返す。
  * ラップが1件以下のときは null（差を表示しない）。全て同タイムなら0。
  */
