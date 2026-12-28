@@ -1,8 +1,9 @@
-import type { DisplayPrecision, Lap, StopwatchSettings } from './types';
+import type { DisplayPrecision, Lap, LapGoal, StopwatchSettings } from './types';
 
 export const DEFAULT_SETTINGS: StopwatchSettings = {
   precision: 'centisecond',
   lapOrder: 'newest',
+  lapGoal: 0,
 };
 
 function pad(value: number, width: number): string {
@@ -115,8 +116,7 @@ export function lapRangeMs(laps: Lap[]): number | null {
 export function lapStdDevMs(laps: Lap[]): number | null {
   if (laps.length < 2) return null;
   const average = laps.reduce((sum, lap) => sum + lap.lapMs, 0) / laps.length;
-  const variance =
-    laps.reduce((sum, lap) => sum + (lap.lapMs - average) ** 2, 0) / laps.length;
+  const variance = laps.reduce((sum, lap) => sum + (lap.lapMs - average) ** 2, 0) / laps.length;
   return Math.sqrt(variance);
 }
 
@@ -212,10 +212,30 @@ export function formatTotalTimeText(elapsedMs: number, precision: DisplayPrecisi
   return `合計時間 ${formatElapsed(elapsedMs, precision)}`;
 }
 
+/** ラップ数の目標に対する進捗。 */
+export interface LapGoalProgress {
+  goal: LapGoal;
+  count: number;
+  remaining: number;
+  achieved: boolean;
+}
+
+/**
+ * ラップ数と目標ラップ数から進捗を返す。目標未設定（0）では null（表示しない）。
+ * 到達・超過では remaining は0で achieved が true になる。
+ */
+export function lapGoalProgress(lapCount: number, goal: LapGoal): LapGoalProgress | null {
+  if (goal === 0) return null;
+  const count = Math.max(0, lapCount);
+  return { goal, count, remaining: Math.max(0, goal - count), achieved: count >= goal };
+}
+
 /** 設定を正規化する。未知の値は既定値に寄せる。 */
 export function normalizeSettings(input: Partial<StopwatchSettings>): StopwatchSettings {
   return {
     precision: input.precision === 'millisecond' ? 'millisecond' : 'centisecond',
     lapOrder: input.lapOrder === 'oldest' ? 'oldest' : 'newest',
+    lapGoal:
+      input.lapGoal === 5 || input.lapGoal === 10 || input.lapGoal === 20 ? input.lapGoal : 0,
   };
 }

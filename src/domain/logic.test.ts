@@ -11,6 +11,7 @@ import {
   formatLapsCsv,
   formatLapsText,
   formatTotalTimeText,
+  lapGoalProgress,
   lapRangeMs,
   lapStdDevMs,
   medianLapMs,
@@ -304,20 +305,28 @@ describe('formatTotalTimeText（合計時間のコピー用テキスト）', () 
 
 describe('normalizeSettings', () => {
   it('正しい値はそのまま返す', () => {
-    expect(normalizeSettings({ precision: 'millisecond', lapOrder: 'oldest' })).toEqual({
+    expect(
+      normalizeSettings({ precision: 'millisecond', lapOrder: 'oldest', lapGoal: 10 }),
+    ).toEqual({
       precision: 'millisecond',
       lapOrder: 'oldest',
+      lapGoal: 10,
     });
   });
 
   it('未知の値・欠落は既定値に寄せる', () => {
-    expect(normalizeSettings({})).toEqual({ precision: 'centisecond', lapOrder: 'newest' });
+    expect(normalizeSettings({})).toEqual({
+      precision: 'centisecond',
+      lapOrder: 'newest',
+      lapGoal: 0,
+    });
     expect(
       normalizeSettings({
         precision: 'second' as never,
         lapOrder: 'random' as never,
+        lapGoal: 7 as never,
       }),
-    ).toEqual({ precision: 'centisecond', lapOrder: 'newest' });
+    ).toEqual({ precision: 'centisecond', lapOrder: 'newest', lapGoal: 0 });
   });
 });
 
@@ -378,5 +387,21 @@ describe('medianLapMs（ラップタイム中央値）', () => {
     medianLapMs(laps);
     expect(laps.map((l) => l.lapMs)).toEqual([10_000, 5_000, 6_500]);
     expect(medianLapMs([])).toBeNull();
+  });
+});
+
+describe('lapGoalProgress（ラップ数の目標到達）', () => {
+  it('目標未設定（0）では null を返す', () => {
+    expect(lapGoalProgress(3, 0)).toBeNull();
+  });
+
+  it('未達では残り件数と未達成を返す', () => {
+    expect(lapGoalProgress(0, 5)).toEqual({ goal: 5, count: 0, remaining: 5, achieved: false });
+    expect(lapGoalProgress(3, 5)).toEqual({ goal: 5, count: 3, remaining: 2, achieved: false });
+  });
+
+  it('到達・超過では残り0で達成を返す', () => {
+    expect(lapGoalProgress(5, 5)).toEqual({ goal: 5, count: 5, remaining: 0, achieved: true });
+    expect(lapGoalProgress(7, 5)).toEqual({ goal: 5, count: 7, remaining: 0, achieved: true });
   });
 });

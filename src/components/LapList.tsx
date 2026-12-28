@@ -10,6 +10,7 @@ import {
   formatLapDiff,
   formatLapsCsv,
   formatLapsText,
+  lapGoalProgress,
   lapRangeMs,
   lapStdDevMs,
   medianLapMs,
@@ -30,11 +31,26 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [copiedCsv, setCopiedCsv] = useState<string | null>(null);
 
+  const goalProgress = lapGoalProgress(laps.length, settings.lapGoal);
+  const goalText =
+    goalProgress === null ? null : goalProgress.achieved ? (
+      <Text fw={500} c="green" role="status" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        目標達成！ ラップ {goalProgress.count}件 / 目標 {goalProgress.goal}件
+      </Text>
+    ) : (
+      <Text size="sm" c="dimmed" role="status" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        目標まであと{goalProgress.remaining}件（ラップ {goalProgress.count}件 / 目標{' '}
+        {goalProgress.goal}件）
+      </Text>
+    );
   if (laps.length === 0) {
     return (
-      <Text c="dimmed" aria-label="ラップ一覧">
-        ラップはまだありません。計測中に「ラップ」を押すと記録されます。
-      </Text>
+      <Stack gap="xs">
+        {goalText}
+        <Text c="dimmed" aria-label="ラップ一覧">
+          ラップはまだありません。計測中に「ラップ」を押すと記録されます。
+        </Text>
+      </Stack>
     );
   }
   const { fastest, slowest } = fastestSlowest(laps);
@@ -82,6 +98,7 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
             </Button>
           </Group>
         </Group>
+        {goalText}
         {average !== null && (
           <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
             平均ラップタイム {formatElapsed(average, settings.precision)}

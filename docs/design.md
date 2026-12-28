@@ -6,13 +6,13 @@
 
 - シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/stopwatch/`）から配信される。バックエンドはない
 - React + Vite + TypeScript。UIは Mantine。独自CSSは持たない
-- 保存するのは設定（表示桁・ラップの並び順）のみで、localStorage に置く。計測状態は保存しない。外部サービスとの通信は行わない
+- 保存するのは設定（表示桁・ラップの並び順・目標ラップ数）のみで、localStorage に置く。計測状態は保存しない。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
 | ファイル                     | 主な公開物                                                                                                                                                                                                                                                                | 役割                                                                                                     |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `src/domain/types.ts`        | `StopwatchStatus` / `Lap` / `StopwatchSettings` 等                                                                                                                                                                                                                        | 型の定義                                                                                                 |
-| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `medianLapMs` / `averageLapDiffMs` / `lapRangeMs` / `previousLapDiffMs` / `formatLapDiff` / `orderLaps` / `formatLapsText` / `formatLapsCsv` / `formatTotalTimeText` / `removeLap` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                                                               |
+| `src/domain/logic.ts`        | `formatElapsed` / `addLap` / `fastestSlowest` / `averageLapMs` / `medianLapMs` / `averageLapDiffMs` / `lapRangeMs` / `previousLapDiffMs` / `formatLapDiff` / `orderLaps` / `formatLapsText` / `formatLapsCsv` / `formatTotalTimeText` / `removeLap` / `lapGoalProgress` / `normalizeSettings` | 表示整形・ラップ算出・設定正規化の純粋関数                                                               |
 | `src/domain/storage.ts`      | `loadSettings` / `saveSettings`                                                                                                                                                                                                                                           | localStorage への設定の保存・読み込みと、壊れたデータの防御                                              |
 | `src/hooks/useStopwatch.ts`  | `useStopwatch`                                                                                                                                                                                                                                                            | 計測状態（状態・経過時間・ラップ）と操作                                                                 |
 | `src/components/LapList.tsx` | `LapList`                                                                                                                                                                                                                                                                 | ラップ一覧（ラップタイム・前ラップとの差・平均との差・スプリット・累計割合・最速/最遅バッジ・テキスト／CSVコピー） |
@@ -35,13 +35,13 @@
 
 - 設定は React の state で持ち、初期値は localStorage から読み込む。設定が変わるたびに保存する（`useEffect`）
 - 計測状態は `useStopwatch` の state / ref で持ち、保存しない。再読み込みで待機中に戻るのが仕様（spec.md「保存仕様」）
-- 最速・最遅・平均ラップタイム・ラップタイム中央値・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する。中央値は `medianLapMs`（昇順の中央値、偶数件は中央2値の平均、0件では null）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。最速・最遅の差は `lapRangeMs`（最遅−最速、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。標準偏差は `lapStdDevMs`（母標準偏差。分散は件数で割り、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキスト・CSVには含めない）。前ラップとの差は記録順のラップ配列から `previousLapDiffMs`（1件目・存在しない番号は null）で求め、`formatLapDiff` で符号付き整形する（表示の並び順には依存しない）。累計割合は `cumulativeLapPercent`（当該スプリット÷最終スプリット×100、最終スプリット0・存在しない番号では null）で求め、`formatCumulativeLapPercent` で小数第1位までの%表示にする（画面表示のみでコピーテキスト・CSVには含めない）。平均との差は `averageLapDiffMs`（当該ラップタイム−平均。平均は `LapList` で1回だけ求めて渡し、ラップごとの再計算を避ける。ラップ1件では0）で求め、同じく `formatLapDiff` で整形する
+- 最速・最遅・平均ラップタイム・ラップタイム中央値・並び順はレンダー時に純粋関数で導出する（派生状態を持たない）。平均は `averageLapMs`（ラップタイムの算術平均、0件では null）で求め、表示・コピーテキストとも `formatElapsed` で整形する。中央値は `medianLapMs`（昇順の中央値、偶数件は中央2値の平均、0件では null）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。最速・最遅の差は `lapRangeMs`（最遅−最速、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキストには含めない）。標準偏差は `lapStdDevMs`（母標準偏差。分散は件数で割り、1件以下では null、全て同タイムでは0）で求め、画面表示のみ `formatElapsed` で整形する（コピーテキスト・CSVには含めない）。前ラップとの差は記録順のラップ配列から `previousLapDiffMs`（1件目・存在しない番号は null）で求め、`formatLapDiff` で符号付き整形する（表示の並び順には依存しない）。累計割合は `cumulativeLapPercent`（当該スプリット÷最終スプリット×100、最終スプリット0・存在しない番号では null）で求め、`formatCumulativeLapPercent` で小数第1位までの%表示にする（画面表示のみでコピーテキスト・CSVには含めない）。目標進捗は `lapGoalProgress`（目標未設定では null、到達で achieved）で求め、`LapList` が画面表示のみ行う（コピーテキスト・CSVには含めない）。平均との差は `averageLapDiffMs`（当該ラップタイム−平均。平均は `LapList` で1回だけ求めて渡し、ラップごとの再計算を避ける。ラップ1件では0）で求め、同じく `formatLapDiff` で整形する
 
 ## 4. 保存
 
-- キーは `stopwatch-settings`、形式は `{ version: 1, settings }`（`SCHEMA_VERSION = 1`）
+- キーは `stopwatch-settings`、形式は `{ version: 2, settings }`（`SCHEMA_VERSION = 2`）。v1（`lapGoal` なし）は `normalizeSettings` で `lapGoal=0` に寄せて移行して読む
 - 計測状態は保存しない
-- 読み込みは防御的に行う: 壊れたJSON・未知のバージョン・settings がオブジェクトでない場合は既定値、未知の設定値は `normalizeSettings` で既定値に寄せる
+- 読み込みは防御的に行う: 壊れたJSON・未知のバージョン（v1・v2以外）・settings がオブジェクトでない場合は既定値、未知の設定値は `normalizeSettings` で既定値に寄せる
 - 保存に失敗しても（容量超過等）計測自体は続けられるよう、例外は握りつぶす
 
 ## 5. テスト

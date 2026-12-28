@@ -385,4 +385,32 @@ describe('App', () => {
     expect(screen.getByLabelText('経過時間')).toHaveTextContent('00:00.000');
     expect(screen.getByLabelText('計測状態')).toHaveTextContent('待機中');
   });
+  it('目標ラップ数を設定すると進捗と目標達成が表示される', () => {
+    setup();
+    expect(screen.queryByText(/目標まであと/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/目標達成/)).not.toBeInTheDocument();
+
+    click(screen.getByRole('radio', { name: '5件' }));
+    expect(screen.getByText('目標まであと5件（ラップ 0件 / 目標 5件）')).toBeInTheDocument();
+
+    click(screen.getByRole('button', { name: 'スタート' }));
+    for (let i = 0; i < 3; i += 1) {
+      advance(1000);
+      click(screen.getByRole('button', { name: 'ラップ' }));
+    }
+    expect(screen.getByText('目標まであと2件（ラップ 3件 / 目標 5件）')).toBeInTheDocument();
+
+    for (let i = 0; i < 2; i += 1) {
+      advance(1000);
+      click(screen.getByRole('button', { name: 'ラップ' }));
+    }
+    expect(screen.getByText('目標達成！ ラップ 5件 / 目標 5件')).toBeInTheDocument();
+
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as {
+      version: number;
+      settings: { lapGoal: number };
+    };
+    expect(saved.version).toBe(2);
+    expect(saved.settings.lapGoal).toBe(5);
+  });
 });

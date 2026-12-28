@@ -9,8 +9,8 @@ describe('storage', () => {
   });
 
   it('保存した設定を読み戻せる', () => {
-    saveSettings({ precision: 'millisecond', lapOrder: 'oldest' });
-    expect(loadSettings()).toEqual({ precision: 'millisecond', lapOrder: 'oldest' });
+    saveSettings({ precision: 'millisecond', lapOrder: 'oldest', lapGoal: 10 });
+    expect(loadSettings()).toEqual({ precision: 'millisecond', lapOrder: 'oldest', lapGoal: 10 });
     const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as { version: number };
     expect(raw.version).toBe(SCHEMA_VERSION);
   });
@@ -47,7 +47,15 @@ describe('storage', () => {
         settings: { precision: 'hour', lapOrder: 'oldest' },
       }),
     );
-    expect(loadSettings()).toEqual({ precision: 'centisecond', lapOrder: 'oldest' });
+    expect(loadSettings()).toEqual({ precision: 'centisecond', lapOrder: 'oldest', lapGoal: 0 });
+  });
+
+  it('v1の保存データは lapGoal なし（0）として移行して読める', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ version: 1, settings: { precision: 'millisecond', lapOrder: 'oldest' } }),
+    );
+    expect(loadSettings()).toEqual({ precision: 'millisecond', lapOrder: 'oldest', lapGoal: 0 });
   });
 
   it('保存に失敗しても例外を投げない', () => {

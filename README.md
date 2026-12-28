@@ -2,7 +2,7 @@
 
 ![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkitta81%2Fstopwatch%2Fmetrics%2Fmetrics%2Fbadge.json)
 
-ラップ記録付きのストップウォッチ。スタート／ストップ（一時停止）／再開／リセットと、ラップタイム・スプリットの表示ができる。計測はブラウザ内だけで行われ、設定（表示桁・ラップの並び順）だけがブラウザの localStorage に保存される。計測状態は保存されず、再読み込みでリセットされる。バックエンドはない。
+ラップ記録付きのストップウォッチ。スタート／ストップ（一時停止）／再開／リセットと、ラップタイム・スプリットの表示ができる。計測はブラウザ内だけで行われ、設定（表示桁・ラップの並び順・目標ラップ数）だけがブラウザの localStorage に保存される。計測状態は保存されず、再読み込みでリセットされる。バックエンドはない。
 
 公開先: https://kitta81.github.io/stopwatch/
 

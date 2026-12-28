@@ -17,8 +17,12 @@ export interface Lap {
   lapMs: number;
 }
 
+/** 目標ラップ数。0=目標なし。選択肢は 5・10・20 件。 */
+export type LapGoal = 0 | 5 | 10 | 20;
+
 /** 保存する設定。計測状態（経過時間・ラップ）は保存しない。 */
 export interface StopwatchSettings {
   precision: DisplayPrecision;
   lapOrder: LapOrder;
+  lapGoal: LapGoal;
 }
