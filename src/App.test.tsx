@@ -173,6 +173,18 @@ describe('App', () => {
     expect(rows[3]).toHaveTextContent('25.0%');
   });
 
+  it('ラップタイム標準偏差はラップ1件では表示されず、2件以上で表示される', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(1_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    expect(screen.queryByText(/ラップタイム標準偏差/)).not.toBeInTheDocument();
+    advance(3_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    // ラップ 1秒・3秒の母標準偏差は1秒
+    expect(screen.getByText('ラップタイム標準偏差 00:01.00')).toBeInTheDocument();
+  });
+
   it('表示桁を0.001秒に変えるとミリ秒まで表示され、設定が保存される', () => {
     setup();
     click(screen.getByRole('button', { name: 'スタート' }));

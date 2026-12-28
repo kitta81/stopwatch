@@ -12,6 +12,7 @@ import {
   formatLapsText,
   formatTotalTimeText,
   lapRangeMs,
+  lapStdDevMs,
   medianLapMs,
   normalizeSettings,
   orderLaps,
@@ -184,6 +185,28 @@ describe('cumulativeLapPercent（累計割合）', () => {
     expect(formatCumulativeLapPercent(100)).toBe('100.0%');
     expect(formatCumulativeLapPercent(100 / 3)).toBe('33.3%');
     expect(formatCumulativeLapPercent(null)).toBe('—');
+  });
+});
+
+describe('lapStdDevMs（ラップタイム標準偏差）', () => {
+  const lap = (index: number, lapMs: number): Lap => ({ index, splitMs: lapMs, lapMs });
+
+  it('母標準偏差（分散は件数で割る）を返す', () => {
+    // 平均2000、偏差 ±1000 → 分散 (1000^2+1000^2)/2 = 1000^2
+    expect(lapStdDevMs([lap(1, 1000), lap(2, 3000)])).toBe(1000);
+    // 平均2000、偏差 -1000/0/+1000 → 分散 2,000,000/3
+    expect(lapStdDevMs([lap(1, 1000), lap(2, 2000), lap(3, 3000)])).toBeCloseTo(
+      Math.sqrt(2_000_000 / 3),
+    );
+  });
+
+  it('全て同タイムなら0を返す', () => {
+    expect(lapStdDevMs([lap(1, 5000), lap(2, 5000)])).toBe(0);
+  });
+
+  it('ラップが1件以下では null を返す', () => {
+    expect(lapStdDevMs([])).toBeNull();
+    expect(lapStdDevMs([lap(1, 5000)])).toBeNull();
   });
 });
 
