@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLap,
+  cumulativeLapPercent,
+  formatCumulativeLapPercent,
   averageLapDiffMs,
   averageLapMs,
   fastestSlowest,
@@ -155,6 +157,33 @@ describe('lapRangeMs（最速・最遅の差）', () => {
   it('ラップが1件以下では null を返す', () => {
     expect(lapRangeMs([])).toBeNull();
     expect(lapRangeMs([lap(1, 5_000)])).toBeNull();
+  });
+});
+
+describe('cumulativeLapPercent（累計割合）', () => {
+  const laps: Lap[] = [
+    { index: 1, splitMs: 1000, lapMs: 1000 },
+    { index: 2, splitMs: 3000, lapMs: 2000 },
+    { index: 3, splitMs: 4000, lapMs: 1000 },
+  ];
+
+  it('スプリットを最終スプリットで割った割合（%）を返す', () => {
+    expect(cumulativeLapPercent(laps, 1)).toBe(25);
+    expect(cumulativeLapPercent(laps, 2)).toBe(75);
+    expect(cumulativeLapPercent(laps, 3)).toBe(100);
+  });
+
+  it('最終スプリットが0、または存在しない番号では null を返す', () => {
+    expect(cumulativeLapPercent([{ index: 1, splitMs: 0, lapMs: 0 }], 1)).toBeNull();
+    expect(cumulativeLapPercent(laps, 99)).toBeNull();
+    expect(cumulativeLapPercent([], 1)).toBeNull();
+  });
+
+  it('小数第1位までの%表示に整形し、null は — になる', () => {
+    expect(formatCumulativeLapPercent(25)).toBe('25.0%');
+    expect(formatCumulativeLapPercent(100)).toBe('100.0%');
+    expect(formatCumulativeLapPercent(100 / 3)).toBe('33.3%');
+    expect(formatCumulativeLapPercent(null)).toBe('—');
   });
 });
 
