@@ -108,6 +108,19 @@ export function lapRangeMs(laps: Lap[]): number | null {
 }
 
 /**
+ * ラップタイム（区間）の母標準偏差（ミリ秒）を返す。記録済みラップ全体を
+ * 母集団とし、分散は件数で割る（不偏標準偏差ではない）。
+ * ラップが1件以下のときは null（標準偏差を表示しない）。全て同タイムなら0。
+ */
+export function lapStdDevMs(laps: Lap[]): number | null {
+  if (laps.length < 2) return null;
+  const average = laps.reduce((sum, lap) => sum + lap.lapMs, 0) / laps.length;
+  const variance =
+    laps.reduce((sum, lap) => sum + (lap.lapMs - average) ** 2, 0) / laps.length;
+  return Math.sqrt(variance);
+}
+
+/**
  * 指定したラップと前ラップのラップタイムの差（ミリ秒）を返す。
  * 正なら前ラップより遅く、負なら速い。1件目・存在しない番号では null。
  * laps は記録順（ラップ番号順）であることを前提とし、表示の並び順には依存しない。

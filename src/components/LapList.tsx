@@ -11,6 +11,7 @@ import {
   formatLapsCsv,
   formatLapsText,
   lapRangeMs,
+  lapStdDevMs,
   medianLapMs,
   orderLaps,
   previousLapDiffMs,
@@ -40,6 +41,7 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
   const average = averageLapMs(laps);
   const range = lapRangeMs(laps);
   const median = medianLapMs(laps);
+  const stdDev = lapStdDevMs(laps);
   const ordered = orderLaps(laps, settings.lapOrder);
   const lapsText = formatLapsText(ordered, settings.precision);
   const copied = copiedText === lapsText;
@@ -88,6 +90,11 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
         {median !== null && (
           <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
             ラップタイム中央値 {formatElapsed(median, settings.precision)}
+          </Text>
+        )}
+        {stdDev !== null && (
+          <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            ラップタイム標準偏差 {formatElapsed(stdDev, settings.precision)}
           </Text>
         )}
         {range !== null && (
