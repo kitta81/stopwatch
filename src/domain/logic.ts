@@ -139,6 +139,27 @@ export function averageLapDiffMs(lapMs: number, averageMs: number | null): numbe
   return lapMs - averageMs;
 }
 
+/**
+ * 指定したラップの累計割合（%）を返す。そのラップのスプリットを
+ * 最終ラップのスプリット（全ラップの合計時間）で割った値で、最終ラップは100になる。
+ * 最終スプリットが0、または存在しない番号では null。
+ * laps は記録順（ラップ番号順）であることを前提とし、表示の並び順には依存しない。
+ */
+export function cumulativeLapPercent(laps: Lap[], lapIndex: number): number | null {
+  if (laps.length === 0) return null;
+  const totalSplitMs = laps[laps.length - 1].splitMs;
+  if (totalSplitMs <= 0) return null;
+  const lap = laps[lapIndex - 1];
+  if (!lap || lap.index !== lapIndex) return null;
+  return (lap.splitMs / totalSplitMs) * 100;
+}
+
+/** 累計割合を小数第1位までの%表示にする。null は —。 */
+export function formatCumulativeLapPercent(percent: number | null): string {
+  if (percent === null) return '—';
+  return `${percent.toFixed(1)}%`;
+}
+
 /** 表示用に並び替えたラップ配列を返す（元の配列は変えない）。 */
 export function orderLaps(laps: Lap[], order: StopwatchSettings['lapOrder']): Lap[] {
   return order === 'newest' ? [...laps].reverse() : [...laps];

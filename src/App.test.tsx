@@ -155,6 +155,24 @@ describe('App', () => {
     expect(rows[2]).toHaveTextContent('+00:02.50');
   });
 
+  it('ラップ一覧に累計割合が表示される（最終ラップは100.0%）', () => {
+    setup();
+    click(screen.getByRole('button', { name: 'スタート' }));
+    advance(1_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(2_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+    advance(1_000);
+    click(screen.getByRole('button', { name: 'ラップ' }));
+
+    expect(screen.getByRole('columnheader', { name: '累計割合' })).toBeInTheDocument();
+    const rows = screen.getAllByRole('row');
+    // 新しい順: ラップ3（100.0%）、ラップ2（75.0%）、ラップ1（25.0%）
+    expect(rows[1]).toHaveTextContent('100.0%');
+    expect(rows[2]).toHaveTextContent('75.0%');
+    expect(rows[3]).toHaveTextContent('25.0%');
+  });
+
   it('表示桁を0.001秒に変えるとミリ秒まで表示され、設定が保存される', () => {
     setup();
     click(screen.getByRole('button', { name: 'スタート' }));
