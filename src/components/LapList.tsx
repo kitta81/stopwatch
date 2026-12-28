@@ -34,11 +34,11 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
   const goalProgress = lapGoalProgress(laps.length, settings.lapGoal);
   const goalText =
     goalProgress === null ? null : goalProgress.achieved ? (
-      <Text fw={500} c="green" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <Text fw={500} c="green" role="status" style={{ fontVariantNumeric: 'tabular-nums' }}>
         目標達成！ ラップ {goalProgress.count}件 / 目標 {goalProgress.goal}件
       </Text>
     ) : (
-      <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <Text size="sm" c="dimmed" role="status" style={{ fontVariantNumeric: 'tabular-nums' }}>
         目標まであと{goalProgress.remaining}件（ラップ {goalProgress.count}件 / 目標{' '}
         {goalProgress.goal}件）
       </Text>
