@@ -315,7 +315,11 @@ describe('normalizeSettings', () => {
   });
 
   it('未知の値・欠落は既定値に寄せる', () => {
-    expect(normalizeSettings({})).toEqual({ precision: 'centisecond', lapOrder: 'newest', lapGoal: 0 });
+    expect(normalizeSettings({})).toEqual({
+      precision: 'centisecond',
+      lapOrder: 'newest',
+      lapGoal: 0,
+    });
     expect(
       normalizeSettings({
         precision: 'second' as never,

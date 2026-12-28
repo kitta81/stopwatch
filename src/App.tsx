@@ -5,6 +5,7 @@ import {
   MantineProvider,
   Paper,
   SegmentedControl,
+  SimpleGrid,
   Stack,
   Text,
   Title,
@@ -13,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { LapList } from './components/LapList';
 import { formatElapsed, formatTotalTimeText } from './domain/logic';
 import { loadSettings, saveSettings } from './domain/storage';
-import type { DisplayPrecision, LapOrder, StopwatchSettings } from './domain/types';
+import type { DisplayPrecision, LapGoal, LapOrder, StopwatchSettings } from './domain/types';
 import { useStopwatch } from './hooks/useStopwatch';
 
 export default function App() {
@@ -144,7 +145,7 @@ export default function App() {
             </Stack>
           </Paper>
 
-          <Group grow align="flex-start">
+          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
             <div>
               <Text size="sm" fw={500} mb={4}>
                 表示桁
@@ -177,7 +178,26 @@ export default function App() {
                 ]}
               />
             </div>
-          </Group>
+            <div>
+              <Text size="sm" fw={500} mb={4}>
+                目標ラップ数
+              </Text>
+              <SegmentedControl
+                aria-label="目標ラップ数"
+                fullWidth
+                value={String(settings.lapGoal)}
+                onChange={(value) =>
+                  setSettings({ ...settings, lapGoal: Number(value) as LapGoal })
+                }
+                data={[
+                  { value: '0', label: 'なし' },
+                  { value: '5', label: '5件' },
+                  { value: '10', label: '10件' },
+                  { value: '20', label: '20件' },
+                ]}
+              />
+            </div>
+          </SimpleGrid>
 
           <LapList laps={laps} settings={settings} onRemoveLap={removeLap} />
         </Stack>
