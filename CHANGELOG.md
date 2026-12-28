@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.10.0...stopwatch-v0.11.0) (2026-12-28)
+
+
+### 新機能
+
+* ラップタイムの標準偏差を表示する ([#39](https://github.com/kitta81/stopwatch/issues/39)) ([48724e6](https://github.com/kitta81/stopwatch/commit/48724e6b3091a7572234e563b5ecca3bd35ea0d5))
+* 各ラップの累計割合を表示する ([#37](https://github.com/kitta81/stopwatch/issues/37)) ([5192278](https://github.com/kitta81/stopwatch/commit/519227841c4dcd0e2c9099fed358bbb6c5658a57))
+
 ## [0.10.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.9.0...stopwatch-v0.10.0) (2026-12-27)
 
 
