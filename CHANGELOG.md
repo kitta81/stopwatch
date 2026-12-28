@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.11.0...stopwatch-v0.12.0) (2026-12-28)
+
+
+### 新機能
+
+* ラップ数の目標到達表示を追加する ([#41](https://github.com/kitta81/stopwatch/issues/41)) ([f60869d](https://github.com/kitta81/stopwatch/commit/f60869daea4fad95bd4cecdc3be4b96bb927cbe9))
+
 ## [0.11.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.10.0...stopwatch-v0.11.0) (2026-12-28)
 
 
