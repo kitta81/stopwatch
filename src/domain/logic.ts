@@ -174,9 +174,15 @@ export function cumulativeLapPercent(laps: Lap[], lapIndex: number): number | nu
  */
 export function longestLapPercent(laps: Lap[]): number | null {
   if (laps.length === 0) return null;
-  const totalMs = laps.reduce((sum, lap) => sum + lap.lapMs, 0);
+  let totalMs = 0;
+  let longestMs = 0;
+  for (const lap of laps) {
+    totalMs += lap.lapMs;
+    if (lap.lapMs > longestMs) {
+      longestMs = lap.lapMs;
+    }
+  }
   if (totalMs <= 0) return null;
-  const longestMs = Math.max(...laps.map((lap) => lap.lapMs));
   return (longestMs / totalMs) * 100;
 }
 
