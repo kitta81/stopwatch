@@ -78,6 +78,8 @@ describe('App', () => {
     expect(screen.getByText('平均ラップタイム 00:07.50')).toBeInTheDocument();
     expect(screen.getByText('最速・最遅の差 00:05.00')).toBeInTheDocument();
     expect(screen.getByText('ラップタイム中央値 00:07.50')).toBeInTheDocument();
+    // 最長10秒 / 合計15秒 = 66.7%
+    expect(screen.getByText('最長ラップ割合 66.7%')).toBeInTheDocument();
     // 新しい順（既定）: ラップ2（区間5秒・累計15秒）が先
     const rows = screen.getAllByRole('row');
     expect(rows[1]).toHaveTextContent('00:05.00');
