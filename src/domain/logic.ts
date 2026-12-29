@@ -167,6 +167,19 @@ export function cumulativeLapPercent(laps: Lap[], lapIndex: number): number | nu
   return (lap.splitMs / totalSplitMs) * 100;
 }
 
+/**
+ * 最長ラップ（ラップタイム最大）が全ラップ合計時間に占める割合（%）を返す。
+ * ラップ1件では100。ラップ0件・合計0では null（割合を表示しない）。
+ * 並び順によらず全ラップから求める。
+ */
+export function longestLapPercent(laps: Lap[]): number | null {
+  if (laps.length === 0) return null;
+  const totalMs = laps.reduce((sum, lap) => sum + lap.lapMs, 0);
+  if (totalMs <= 0) return null;
+  const longestMs = Math.max(...laps.map((lap) => lap.lapMs));
+  return (longestMs / totalMs) * 100;
+}
+
 /** 累計割合を小数第1位までの%表示にする。null は —。 */
 export function formatCumulativeLapPercent(percent: number | null): string {
   if (percent === null) return '—';

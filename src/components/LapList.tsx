@@ -13,6 +13,7 @@ import {
   lapGoalProgress,
   lapRangeMs,
   lapStdDevMs,
+  longestLapPercent,
   medianLapMs,
   orderLaps,
   previousLapDiffMs,
@@ -58,6 +59,7 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
   const range = lapRangeMs(laps);
   const median = medianLapMs(laps);
   const stdDev = lapStdDevMs(laps);
+  const longestPercent = longestLapPercent(laps);
   const ordered = orderLaps(laps, settings.lapOrder);
   const lapsText = formatLapsText(ordered, settings.precision);
   const copied = copiedText === lapsText;
@@ -112,6 +114,11 @@ export function LapList({ laps, settings, onRemoveLap }: LapListProps) {
         {stdDev !== null && (
           <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
             ラップタイム標準偏差 {formatElapsed(stdDev, settings.precision)}
+          </Text>
+        )}
+        {longestPercent !== null && (
+          <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            最長ラップ割合 {formatCumulativeLapPercent(longestPercent)}
           </Text>
         )}
         {range !== null && (
