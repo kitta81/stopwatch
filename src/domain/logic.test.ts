@@ -13,6 +13,7 @@ import {
   formatTotalTimeText,
   lapGoalProgress,
   lapRangeMs,
+  longestLapPercent,
   lapStdDevMs,
   medianLapMs,
   normalizeSettings,
@@ -186,6 +187,27 @@ describe('cumulativeLapPercent（累計割合）', () => {
     expect(formatCumulativeLapPercent(100)).toBe('100.0%');
     expect(formatCumulativeLapPercent(100 / 3)).toBe('33.3%');
     expect(formatCumulativeLapPercent(null)).toBe('—');
+  });
+});
+
+describe('longestLapPercent（最長ラップ割合）', () => {
+  const lap = (index: number, lapMs: number): Lap => ({ index, splitMs: lapMs, lapMs });
+
+  it('最長ラップタイムが全ラップ合計に占める割合（%）を返す', () => {
+    // 合計4000、最長2000 → 50%
+    expect(longestLapPercent([lap(1, 1000), lap(2, 2000), lap(3, 1000)])).toBe(50);
+    // 合計3000、最長2000 → 66.66...%
+    expect(longestLapPercent([lap(1, 1000), lap(2, 2000)])).toBeCloseTo(200 / 3);
+  });
+
+  it('ラップ1件では100を返す', () => {
+    expect(longestLapPercent([lap(1, 5000)])).toBe(100);
+  });
+
+  it('ラップ0件・合計0では null を返す', () => {
+    expect(longestLapPercent([])).toBeNull();
+    expect(longestLapPercent([lap(1, 0)])).toBeNull();
+    expect(longestLapPercent([lap(1, 0), lap(2, 0)])).toBeNull();
   });
 });
 
