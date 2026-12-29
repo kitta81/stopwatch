@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.12.0...stopwatch-v0.13.0) (2026-12-29)
+
+
+### 新機能
+
+* 最長ラップの全体に占める割合を表示する ([#44](https://github.com/kitta81/stopwatch/issues/44)) ([1cc9b40](https://github.com/kitta81/stopwatch/commit/1cc9b4020a148c649ca944a23f72d9b401346c78))
+
 ## [0.12.0](https://github.com/kitta81/stopwatch/compare/stopwatch-v0.11.0...stopwatch-v0.12.0) (2026-12-28)
 
 
